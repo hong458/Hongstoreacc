@@ -3,139 +3,1318 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HongStoreAcc - ហាងលក់ Account គួរឱ្យទុកចិត្ត</title>
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&display=swap" rel="stylesheet">
+    <title>HongStoreAcc - ហ្គេមតារាងចំណាត់ថ្នាក់ពិត</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
     <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
         body {
             font-family: 'Kantumruy Pro', sans-serif;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            padding: 15px;
+            background: linear-gradient(135deg, #2c3e50, #27ae60);
+            color: white;
+            padding: 5px;
             margin: 0;
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            touch-action: manipulation;
+            transition: background 0.8s ease;
         }
+
         .container {
             max-width: 480px;
-            margin: 0 auto;
-        }
-        .header-box {
+            width: 100%;
             text-align: center;
-            background: linear-gradient(45deg, #ff416c, #ff4b2b);
-            color: white;
-            padding: 25px 20px;
-            border-radius: 20px;
-            box-shadow: 0 8px 20px rgba(255, 65, 108, 0.3);
-            margin-bottom: 25px;
-        }
-        .header-box h1 {
-            margin: 0 0 10px 0;
-            font-size: 24px;
-        }
-        .header-box p {
-            margin: 0 0 15px 0;
-            font-size: 14px;
-            opacity: 0.9;
-        }
-        .fb-btn {
-            display: inline-block;
-            background: #1877f2;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 30px;
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 14px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-        }
-        .section-title {
-            font-size: 18px;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 15px;
-            border-left: 4px solid #ff416c;
-            padding-left: 10px;
-        }
-        .acc-card {
-            background: white;
-            padding: 15px;
+            background: rgba(0, 0, 0, 0.88);
+            padding: 12px;
             border-radius: 15px;
-            margin-bottom: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-top: 2px;
+            position: relative;
+        }
+
+        .header-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 5px;
         }
-        .acc-info h3 {
-            margin: 0 0 5px 0;
-            font-size: 16px;
-            color: #333;
-        }
-        .acc-info p {
+
+        h1 {
             margin: 0;
-            font-size: 14px;
-            color: #ff416c;
+            font-size: 15px;
+            color: #ffd700;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .top-action-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Kantumruy Pro', sans-serif;
+            outline: none;
+        }
+        #music-toggle-btn.playing {
+            background: #27ae60;
+        }
+        #ingame-exit-btn {
+            background: #c0392b;
+            display: none; 
+        }
+
+        .info-board {
+            display: flex;
+            justify-content: space-around;
+            font-size: 12px;
+            margin-bottom: 8px;
             font-weight: bold;
         }
-        .buy-btn {
+        .lives { color: #ff416c; }
+        .level-text { color: #00c6ff; }
+        .coins-text { color: #f1c40f; cursor: pointer; text-decoration: underline; }
+
+        #game-area {
+            width: 100%;
+            height: 380px;
+            background: #111;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 10px;
+            box-shadow: inset 0 4px 15px rgba(0,0,0,0.7);
+            cursor: pointer;
+            outline: none;
+            transition: background 0.8s ease;
+        }
+
+        .overlay-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.94);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            border-radius: 12px;
+            padding: 10px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        .overlay-screen h2 {
+            color: #ffd700;
+            margin-bottom: 4px;
+            font-size: 18px;
+        }
+        .overlay-screen p {
+            color: #ddd;
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+        
+        .main-btn {
+            padding: 8px 16px;
             background: #25d366;
             color: white;
-            padding: 8px 15px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 13px;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
             font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            font-family: 'Kantumruy Pro', sans-serif;
+            outline: none;
+            margin-top: 4px;
         }
+        .main-btn:active { transform: scale(0.95); }
+
+        .secondary-btn {
+            background: #34495e;
+            border: 1.5px solid #f1c40f;
+            color: white;
+        }
+
+        .edit-name-btn {
+            background: #e67e22;
+            border: 1.5px solid #f1c40f;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Kantumruy Pro', sans-serif;
+            margin-top: 5px;
+        }
+
+        #leaderboard-screen { display: none; }
+        #vault-screen { display: none; }
+        #external-shop-screen { display: none; }
+        #character-screen { display: none; }
+        #payment-screen { display: none; }
+        
+        .full-leaderboard-box {
+            width: 85%;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 8px;
+            margin-bottom: 8px;
+            text-align: left;
+            font-size: 11px;
+            max-height: 160px;
+            overflow-y: auto;
+            border: 1px solid #555;
+        }
+        .lb-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .player-name-input {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #ffd700;
+            background: #222;
+            color: white;
+            font-family: 'Kantumruy Pro', sans-serif;
+            font-size: 11px;
+            margin-bottom: 5px;
+            width: 85%;
+            text-align: center;
+            outline: none;
+        }
+
+        #shop-screen { display: none; }
+        #gameover-screen { display: none; }
+
+        .shop-items {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            width: 100%;
+            margin-bottom: 6px;
+        }
+        .shop-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #555;
+            border-radius: 8px;
+            padding: 5px;
+            text-align: center;
+            font-size: 11px;
+        }
+        .shop-card button {
+            margin-top: 3px;
+            padding: 3px 8px;
+            background: #e67e22;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Kantumruy Pro', sans-serif;
+            font-weight: bold;
+            font-size: 10px;
+            outline: none;
+        }
+
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            width: 95%;
+            margin-bottom: 8px;
+        }
+        .char-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #555;
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        .char-card.selected {
+            border-color: #27ae60;
+            background: rgba(39, 174, 96, 0.2);
+        }
+        .char-emoji {
+            font-size: 28px;
+            margin-bottom: 2px;
+        }
+
+        .inventory-bar {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .inv-btn {
+            flex: 1;
+            background: #34495e;
+            border: 1.5px solid #f1c40f;
+            color: white;
+            padding: 8px 4px;
+            border-radius: 10px;
+            font-size: 11px;
+            cursor: pointer;
+            font-family: 'Kantumruy Pro', sans-serif;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            outline: none;
+        }
+        .inv-btn:active { transform: scale(0.95); }
+        .inv-count {
+            background: #e74c3c;
+            padding: 0 5px;
+            border-radius: 50%;
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        #player {
+            width: 45px;
+            height: 45px;
+            position: absolute;
+            bottom: 15px;
+            left: calc(50% - 22px);
+            font-size: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            pointer-events: none;
+            transition: transform 0.1s;
+        }
+
+        .item {
+            position: absolute;
+            font-size: 32px;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .explosion {
+            position: absolute;
+            font-size: 45px;
+            z-index: 15;
+            pointer-events: none;
+            animation: explodeAnim 0.4s ease-out forwards;
+        }
+        @keyframes explodeAnim {
+            0% { transform: scale(0.5); opacity: 1; }
+            50% { transform: scale(1.6); opacity: 0.8; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+
         .footer {
             text-align: center;
-            margin-top: 30px;
+            margin-top: 8px;
+            font-size: 10px;
+            color: #eee;
+            opacity: 0.7;
+        }
+
+        #notification {
+            position: absolute;
+            top: 45px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: #ffd700;
+            padding: 6px 15px;
+            border-radius: 20px;
             font-size: 12px;
-            color: #666;
+            font-weight: bold;
+            z-index: 30;
+            display: none;
+            border: 1px solid #ffd700;
+            pointer-events: none;
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <!-- Header ហាង -->
-        <div class="header-box">
-            <h1>🔥 HongStoreAcc 🔥</h1>
-            <p>ប្រព័ន្ធដាក់លក់ Account តម្លៃសមរម្យ និងមានសុវត្ថិភាព</p>
-            <a href="https://facebook.com" class="fb-btn" target="_blank">💬 ទំនាក់ទំនងហ្វេសប៊ុកផ្ទាល់ហាង</a>
-        </div>
-
-        <!-- បញ្ជី Account ដែលដាក់លក់ -->
-        <div class="section-title">📦 បញ្ជី Account ទាំងអស់ដែលមានស្រាប់</div>
-
-        <!-- ឧទាហរណ៍ Account ទី ១ (អ្នកអាច copy បន្ថែមបាននៅពេលក្រោយ) -->
-        <div class="acc-card">
-            <div class="acc-info">
-                <h3>មិនទាន់មានទេ</h3>
-                <p>តម្លៃ:0$</p>
-            </div>
-            <a href="https://www.facebook.com/meng.hong.374594?mibextid=ZbWKwL" class="buy-btn" target="_blank">ទាក់ទងដាក់លក់</a>
-        </div>
-
-        <!-- ឧទាហរណ៍ Account ទី ២ -->
-        <div class="acc-card">
-            <div class="acc-info">
-                <h3>មិនទាន់មាន</h3>
-                <p>តម្លៃ:0$</p>
-            </div>
-            <a href="https://www.facebook.com/meng.hong.374594?mibextid=ZbWKwL" class="buy-btn" target="_blank">ទាក់ទងដាក់លក់</a>
-        </div>
+        <div id="notification">សារជូនដំណឹង</div>
         
-        <div class="acc-card">
-            <div class="acc-info">
-                <h3>មិនទាន់មាន</h3>
-                <p>តម្លៃ:0$ </p>
+        <div class="header-top">
+            <h1>⚔️ ហ្គេមផ្សងព្រេង 🛡️</h1>
+            <div class="header-controls">
+                <button id="ingame-exit-btn" class="top-action-btn" onclick="exitGameDuringPlay()">🚪 ចេញ</button>
+                <button id="music-toggle-btn" class="top-action-btn" onclick="toggleMusic()">🔇 បិទភ្លេង</button>
             </div>
-            
-            <a href="https://www.facebook.com/meng.hong.374594?mibextid=ZbWKwL" class="buy-btn" target="_blank">ទាក់ទងដាក់លក់</a>
-         </div>
-        
-        <div class="footer">
-            &copy; 2026 HongStoreAcc. All rights reserved.
+        </div>
+
+        <div class="info-board">
+            <div class="level-text">វគ្គ: <span id="level-display">1</span>/30</div>
+            <div>ពិន្ទុ: <span id="score-display">0</span>/<span id="target-display">100</span></div>
+            <div class="coins-text" onclick="openVaultScreen()" title="ចុចទីនេះដើម្បីមើលកាក់សន្សំ">កាក់: 🪙<span id="coins-display">0</span></div>
+            <div class="lives">ឈាម: <span id="lives-display">❤️❤️❤️❤️❤️</span></div>
+        </div>
+
+        <div id="game-area">
+            <!-- Start Screen -->
+            <div id="start-screen" class="overlay-screen">
+                <h2>🎮 ត្រៀមខ្លួនហើយឬยัง?</h2>
+                <p>ឈ្មោះអ្នកលេង:</p>
+                <div id="current-name-label" style="font-size: 15px; color: #ffd700; font-weight: bold; margin-bottom: 4px; background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 8px; border: 1px solid #ffd700;">លេខ១</div>
+                
+                <!-- ផ្នែកទិញកាតលេងហ្គេម (ផ្ញើសំណើទៅ Telegram Admin) -->
+                <div style="background: rgba(255,255,255,0.08); padding: 6px; border-radius: 8px; width: 92%; margin: 4px 0; border: 1px solid #3498db;">
+                    <p style="font-size: 9px; color: #3498db; margin: 0 0 3px 0;">🎟️ ទិញកាតលេង (100 សន្លឹក = 500 រៀល)</p>
+                    <p style="font-size: 10px; color: #ffd700; margin: 0 0 3px 0;">កាតលេងសល់: <span id="ticket-count-display">0</span> សន្លឹក</p>
+                    <button class="main-btn" style="padding: 4px 10px; font-size: 10px; background: #3498db; margin-top: 0;" onclick="openPaymentScreen()">💳 ស្នើសុំទិញកាត (ផ្ញើ Telegram)</button>
+                </div>
+
+                <div id="name-input-container" style="display:none; width:100%; margin-top: 4px;">
+                    <input type="text" id="start-name-input" class="player-name-input" placeholder="សរសេរឈ្មោះថ្មី..." maxlength="15">
+                    <br>
+                    <button class="edit-name-btn" onclick="saveNewName()">✅ រក្សាទុក</button>
+                </div>
+
+                <div id="start-buttons-container" style="margin-top: 4px;">
+                    <button class="main-btn" id="start-btn">▶ ចាប់ផ្តើមលេង (-1 កាត)</button>
+                    <br>
+                    <button class="main-btn secondary-btn" onclick="openCharacterScreen()">🧙‍♂️ ដូរតួអង្គលេង</button>
+                    <br>
+                    <button class="main-btn secondary-btn" onclick="openVaultScreen()">🪙 កាបូបកាក់ & ដកលុយ</button>
+                    <br>
+                    <button class="edit-name-btn" onclick="toggleEditName()">✍️ ដូរឈ្មោះ</button>
+                    <br>
+                    <button class="main-btn secondary-btn" onclick="openLeaderboard()">🏆 តារាងចំណាត់ថ្នាក់</button>
+                </div>
+            </div>
+
+            <!-- Payment Request Screen (Telegram Form) -->
+            <div id="payment-screen" class="overlay-screen">
+                <h2>📨 ស្នើសុំទិញកាតលេងហ្គេម</h2>
+                <p>សូមបំពេញព័ត៌មាន រួចចុចផ្ញើទៅ Telegram Admin:</p>
+                
+                <div style="width: 90%; margin: 6px 0;">
+                    <input type="text" id="buyer-telegram" class="player-name-input" placeholder="Username Telegram របស់អ្នក (ឧ. @name)" style="width: 90%;">
+                    <input type="text" id="buyer-phone" class="player-name-input" placeholder="លេខទូរសព្ទបង់ប្រាក់..." style="width: 90%; margin-top: 4px;">
+                </div>
+
+                <p style="color: #ffd700; font-size: 10px; text-align: center;">បញ្ជាក់៖ ក្រោយពេលចុចផ្ញើ Admin នឹងឆែកមើល ហើយផ្ដល់សន្លឹកកាតជូនអ្នកវិញ។</p>
+                
+                <button class="main-btn" style="background: #25d366; padding: 6px 14px; font-size: 11px;" onclick="sendBuyRequestToTelegram()">📤 ផ្ញើសំណើទៅ Telegram Admin</button>
+                <br>
+                <button class="main-btn secondary-btn" style="padding: 5px 12px; font-size: 11px;" onclick="closePaymentScreen()">⬅️ ត្រឡប់ក្រោយ</button>
+            </div>
+
+            <!-- Character Selection Screen -->
+            <div id="character-screen" class="overlay-screen">
+                <h2>🧙‍♂️ ជ្រើសរើសតួអង្គរបស់អ្នក</h2>
+                <p>ជ្រើសរើសរូបតួអង្គដែលអ្នកពេញចិត្ត:</p>
+                <div class="char-grid">
+                    <div class="char-card" id="char-wizard" onclick="selectCharacter('🧙‍♂️', 'char-wizard')">
+                        <div class="char-emoji">🧙‍♂️</div>
+                        <div>មេធ្មប់</div>
+                    </div>
+                    <div class="char-card" id="char-hero" onclick="selectCharacter('🦸‍♂️', 'char-hero')">
+                        <div class="char-emoji">🦸‍♂️</div>
+                        <div>វីរបុរស</div>
+                    </div>
+                    <div class="char-card" id="char-robot" onclick="selectCharacter('🤖', 'char-robot')">
+                        <div class="char-emoji">🤖</div>
+                        <div>មនុស្សយន្ត</div>
+                    </div>
+                    <div class="char-card" id="char-cat" onclick="selectCharacter('🐱', 'char-cat')">
+                        <div class="char-emoji">🐱</div>
+                        <div>ឆ្មាឃ្យូត</div>
+                    </div>
+                    <div class="char-card" id="char-ninja" onclick="selectCharacter('🥷', 'char-ninja')">
+                        <div class="char-emoji">🥷</div>
+                        <div>នីចា</div>
+                    </div>
+                </div>
+                <button class="main-btn secondary-btn" onclick="closeCharacterScreen()">⬅️ រក្សាទុក និងត្រឡប់</button>
+            </div>
+
+            <!-- Vault Screen -->
+            <div id="vault-screen" class="overlay-screen">
+                <h2>🪙 កាបូបកាក់ & ដកលុយពិត</h2>
+                <p>កាក់សន្សំ: 🪙 <span id="vault-coins-display">0</span></p>
+                <p style="color: #2ecc71; font-weight: bold;">💵 លុយរៀលសរុប: <span id="vault-riel-display">0</span> រៀល</p>
+                
+                <div style="background: rgba(255,255,255,0.08); padding: 6px; border-radius: 8px; width: 92%; margin: 4px 0; border: 1px solid #ffd700;">
+                    <p style="font-size: 9px; color: #ffd700; margin: 0 0 3px 0;">10,000 កាក់ = 1,000 រៀល (ដូរជាលុយ)</p>
+                    <input type="number" id="exchange-input" class="player-name-input" placeholder="ចំនួនកាក់ចង់ដូរ..." style="width: 80%; margin-bottom: 3px; padding: 4px;">
+                    <button class="main-btn" style="padding: 4px 10px; font-size: 10px;" onclick="exchangeCoinsToMoney()">💸 ប្តូរជាលុយរៀល</button>
+                </div>
+
+                <div style="background: rgba(255,255,255,0.08); padding: 6px; border-radius: 8px; width: 92%; margin: 4px 0; border: 1px solid #2ecc71;">
+                    <p style="font-size: 9px; color: #2ecc71; margin: 0 0 3px 0;">🏧 ស្នើសុំដកលុយពិត (ផ្ញើជូន Admin)</p>
+                    <input type="number" id="withdraw-amount-input" class="player-name-input" placeholder="ចំនួនរៀលចង់ដក..." style="width: 80%; margin-bottom: 3px; padding: 4px;">
+                    <input type="text" id="withdraw-acc-input" class="player-name-input" placeholder="ឈ្មោះធនាគារ និងលេខគណនី..." style="width: 80%; margin-bottom: 3px; padding: 4px;">
+                    <button class="main-btn" style="padding: 4px 10px; font-size: 10px; background: #e67e22;" onclick="requestWithdrawMoney()">📤 ស្នើសុំដកលុយ</button>
+                </div>
+
+                <button class="main-btn secondary-btn" style="padding: 5px 12px; font-size: 11px;" onclick="openExternalShop()">🛍️ ចូលទិញរបស់របរ</button>
+                <br>
+                <button class="main-btn secondary-btn" style="padding: 5px 12px; font-size: 11px;" onclick="closeVaultScreen()">⬅️ ត្រឡប់ក្រោយ</button>
+            </div>
+
+            <!-- External Shop Screen -->
+            <div id="external-shop-screen" class="overlay-screen">
+                <h2>🛍️ ហាងទិញទំនិញខាងក្រៅ</h2>
+                <p>កាក់សន្សំរបស់អ្នក: 🪙 <span id="ext-shop-coins">0</span></p>
+                <div class="shop-items">
+                    <div class="shop-card">
+                        <div>❤️ បន្ថែមឈាម</div>
+                        <div>(🪙20)</div>
+                        <button onclick="buyItemExternal('life')">ទិញ</button>
+                    </div>
+                    <div class="shop-card">
+                        <div>🛡️ ការពារ</div>
+                        <div>(🪙35)</div>
+                        <button onclick="buyItemExternal('shield')">ទិញ</button>
+                    </div>
+                    <div class="shop-card">
+                        <div>⚡ រត់លឿន</div>
+                        <div>(🪙25)</div>
+                        <button onclick="buyItemExternal('speed')">ទិញ</button>
+                    </div>
+                    <div class="shop-card">
+                        <div>⭐ ពិន្ទុ x2</div>
+                        <div>(🪙50)</div>
+                        <button onclick="buyItemExternal('double')">ទិញ</button>
+                    </div>
+                </div>
+                <button class="main-btn secondary-btn" onclick="closeExternalShop()">⬅️ ត្រឡប់ទៅកាបូប</button>
+            </div>
+
+            <!-- Leaderboard Screen -->
+            <div id="leaderboard-screen" class="overlay-screen">
+                <h2>🏆 តារាងពិន្ទុកំពូល</h2>
+                <div class="full-leaderboard-box">
+                    <div id="leaderboard-list"></div>
+                </div>
+                <button class="main-btn secondary-btn" onclick="closeLeaderboard()">⬅️ ត្រឡប់ក្រោយ</button>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div id="gameover-screen" class="overlay-screen">
+                <h2 style="color: #ff416c;">❌ Game Over!</h2>
+                <p>ពិន្ុសរុបរបស់អ្នក: <span id="final-score" style="color: #ffd700; font-weight: bold;">0</span></p>
+                <button class="main-btn" onclick="restartGame()">🔄 លេងម្តងទៀត</button>
+            </div>
+
+            <!-- Shop Screen -->
+            <div id="shop-screen" class="overlay-screen">
+                <h2>🛍️ ហាងលក់ឧបករណ៍ (ឆ្លងវគ្គ)</h2>
+                <p>កាក់សន្សំរបស់អ្នក: 🪙 <span id="shop-coins">0</span></p>
+                <div class="shop-items">
+                    <div class="shop-card">
+                        <div>❤️ បន្ថែមឈាម</div>
+                        <div>(🪙20)</div>
+                        <button onclick="buyItem('life')">ទិញ</button>
+                    </div>
+                    <div class="shop-card">
+                        <div>🛡️ ការពារ</div>
+                        <div>(🪙35)</div>
+                        <button onclick="buyItem('shield')">ទិញ</button>
+                    </div>
+                    <div class="shop-card">
+                        <div>⚡ រត់លឿន</div>
+                        <div>(🪙25)</div>
+                        <button onclick="buyItem('speed')">ទិញ</button>
+                    </div>
+                    <div class="shop-card">
+                        <div>⭐ ពិន្ទុ x2</div>
+                        <div>(🪙50)</div>
+                        <button onclick="buyItem('double')">ទិញ</button>
+                    </div>
+                </div>
+
+                <div style="width: 90%;">
+                    <button class="main-btn" onclick="nextLevelStart()">➡️ ចូលវគ្គបន្ទាប់ (រក្សាកាក់)</button>
+                </div>
+            </div>
+
+            <div id="player">🧙‍♂️</div>
+        </div>
+
+        <div class="inventory-bar">
+            <button class="inv-btn" onclick="useItem('life')">❤️ ឈាម <span class="inv-count" id="count-life">0</span></button>
+            <button class="inv-btn" onclick="useItem('shield')">🛡️ ការពារ <span class="inv-count" id="count-shield">0</span></button>
+            <button class="inv-btn" onclick="useItem('speed')">⚡ លឿន <span class="inv-count" id="count-speed">0</span></button>
+            <button class="inv-btn" onclick="useItem('double')">⭐ x2 <span class="inv-count" id="count-double">0</span></button>
         </div>
     </div>
 
+    <div class="footer">
+        &copy; 2026 HongStoreAcc. All rights reserved.
+    </div>
+
+    <script>
+        const player = document.getElementById('player');
+        const gameArea = document.getElementById('game-area');
+        const scoreDisplay = document.getElementById('score-display');
+        const targetDisplay = document.getElementById('target-display');
+        const levelDisplay = document.getElementById('level-display');
+        const livesDisplay = document.getElementById('lives-display');
+        const coinsDisplay = document.getElementById('coins-display');
+        const vaultCoinsDisplay = document.getElementById('vault-coins-display');
+        const vaultRielDisplay = document.getElementById('vault-riel-display');
+        const exchangeInput = document.getElementById('exchange-input');
+        const withdrawAmountInput = document.getElementById('withdraw-amount-input');
+        const withdrawAccInput = document.getElementById('withdraw-acc-input');
+        const extShopCoins = document.getElementById('ext-shop-coins');
+        const startScreen = document.getElementById('start-screen');
+        const vaultScreen = document.getElementById('vault-screen');
+        const externalShopScreen = document.getElementById('external-shop-screen');
+        const characterScreen = document.getElementById('character-screen');
+        const paymentScreen = document.getElementById('payment-screen');
+        const leaderboardScreen = document.getElementById('leaderboard-screen');
+        const shopScreen = document.getElementById('shop-screen');
+        const gameOverScreen = document.getElementById('gameover-screen');
+        const shopCoins = document.getElementById('shop-coins');
+        const startBtn = document.getElementById('start-btn');
+        const notification = document.getElementById('notification');
+        const musicToggleBtn = document.getElementById('music-toggle-btn');
+        const ingameExitBtn = document.getElementById('ingame-exit-btn');
+        const finalScoreText = document.getElementById('final-score');
+        const startNameInput = document.getElementById('start-name-input');
+        const currentNameLabel = document.getElementById('current-name-label');
+        const nameInputContainer = document.getElementById('name-input-container');
+        const leaderboardList = document.getElementById('leaderboard-list');
+        const ticketCountDisplay = document.getElementById('ticket-count-display');
+        const buyerTelegram = document.getElementById('buyer-telegram');
+        const buyerPhone = document.getElementById('buyer-phone');
+
+        let score = 0;
+        let level = 1;
+        let lives = 5;
+        
+        let coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
+        let rielMoney = parseInt(localStorage.getItem('saved_permanent_riel')) || 0;
+        let gameTickets = parseInt(localStorage.getItem('saved_game_tickets')) || 0;
+
+        coinsDisplay.innerText = coins;
+        vaultRielDisplay.innerText = rielMoney.toLocaleString();
+        ticketCountDisplay.innerText = gameTickets;
+
+        let targetScore = 100;
+        let playerX = gameArea.offsetWidth / 2 - 22;
+        let hasShield = false;
+        let doubleScoreActive = false;
+        let currentPlayerName = localStorage.getItem('saved_player_name') || "លេខ១";
+        let currentCharacter = localStorage.getItem('saved_player_char') || "🧙‍♂️";
+
+        currentNameLabel.innerText = currentPlayerName;
+        player.innerText = currentCharacter;
+
+        let inventory = { life: 0, shield: 0, speed: 0, double: 0 };
+        let isGameStarted = false;
+        let isGameOver = false;
+        
+        let activeItems = [];
+        let spawnTimer = 0;
+
+        const themes = [
+            { bodyBg: 'linear-gradient(135deg, #2c3e50, #27ae60)', gameBg: '#111' },     
+            { bodyBg: 'linear-gradient(135deg, #8e44ad, #3498db)', gameBg: '#1a102f' },     
+            { bodyBg: 'linear-gradient(135deg, #d35400, #c0392b)', gameBg: '#2f1010' },     
+            { bodyBg: 'linear-gradient(135deg, #16a085, #f39c12)', gameBg: '#0e2321' },     
+            { bodyBg: 'linear-gradient(135deg, #2980b9, #2c3e50)', gameBg: '#0c1b2a' },     
+            { bodyBg: 'linear-gradient(135deg, #6c5ce7, #a29bfe)', gameBg: '#1b143f' },     
+            { bodyBg: 'linear-gradient(135deg, #e84393, #fdcb6e)', gameBg: '#2d132c' },     
+            { bodyBg: 'linear-gradient(135deg, #00b894, #00cec9)', gameBg: '#0b2e25' }      
+        ];
+
+        function updateThemeForLevel() {
+            let themeIndex = (level - 1) % themes.length;
+            document.body.style.background = themes[themeIndex].bodyBg;
+            gameArea.style.background = themes[themeIndex].gameBg;
+        }
+
+        function saveCoinsToStorage() {
+            localStorage.setItem('saved_permanent_coins', coins);
+            localStorage.setItem('saved_permanent_riel', rielMoney);
+            localStorage.setItem('saved_game_tickets', gameTickets);
+
+            coinsDisplay.innerText = coins;
+            vaultCoinsDisplay.innerText = coins;
+            vaultRielDisplay.innerText = rielMoney.toLocaleString();
+            shopCoins.innerText = coins;
+            extShopCoins.innerText = coins;
+            ticketCountDisplay.innerText = gameTickets;
+        }
+
+        function openPaymentScreen() {
+            startScreen.style.display = 'none';
+            paymentScreen.style.display = 'flex';
+        }
+
+        function closePaymentScreen() {
+            paymentScreen.style.display = 'none';
+            startScreen.style.display = 'flex';
+        }
+
+        // មុខងារផ្ញើសំណើទិញកាតទៅកាន់ Telegram របស់អ្នកផ្ទាល់
+        function sendBuyRequestToTelegram() {
+            let tUser = buyerTelegram.value.trim();
+            let phoneNum = buyerPhone.value.trim();
+
+            if (tUser === '' || phoneNum === '') {
+                showMessage('❌ សូមបំពេញ Telegram Username និងលេខទូរសព្ទឱ្យបានគ្រប់គ្រាន់!');
+                return;
+            }
+
+            let adminTelegram = "Hengmenghong"; // Telegram Admin របស់អ្នក
+            let msg = `🛒 សំណើសុំទិញកាតលេងហ្គេមថ្មី!\n\n👤 ឈ្មោះក្នុងហ្គេម: ${currentPlayerName}\n📱 Telegram: ${tUser}\n☎️ លេខទូរសព្ទបង់ប្រាក់: ${phoneNum}\n🎟️ ចំនួនសំណើ: 100 សន្លឹក (500 រៀល)\n\nសូម Admin ពិនិត្យនិងផ្ដល់សន្លឹកកាតជូនអតិថិជននេះផង!`;
+            let telegramUrl = `https://t.me/${adminTelegram}?text=${encodeURIComponent(msg)}`;
+
+            showMessage('📤 កំពុងបញ្ជូនសំណើទៅ Telegram Admin...');
+            setTimeout(() => {
+                window.open(telegramUrl, '_blank');
+                closePaymentScreen();
+            }, 1000);
+        }
+
+        function exchangeCoinsToMoney() {
+            let exchangeVal = parseInt(exchangeInput.value);
+            if (isNaN(exchangeVal) || exchangeVal <= 0) {
+                showMessage('❌ សូមបញ្ចូលចំនួនកាក់ត្រឹមត្រូវ!');
+                return;
+            }
+
+            if (coins >= exchangeVal) {
+                let earnedRiel = Math.floor(exchangeVal / 10000) * 1000;
+                let actualCoinsUsed = Math.floor(exchangeVal / 10000) * 10000;
+
+                if (actualCoinsUsed <= 0) {
+                    showMessage('❌ យ៉ាងតិចត្រូវមាន 10,000 កាក់ទើបដូរបាន!');
+                    return;
+                }
+
+                coins -= actualCoinsUsed;
+                rielMoney += earnedRiel;
+                saveCoinsToStorage();
+                exchangeInput.value = '';
+                showMessage(`✅ ប្តូរបាន ${earnedRiel.toLocaleString()} រៀល ជោគជ័យ!`);
+            } else {
+                showMessage('❌ កាក់ក្នុងកាបូបមិនគ្រប់គ្រាន់ទេ!');
+            }
+        }
+
+        function requestWithdrawMoney() {
+            let reqAmount = parseInt(withdrawAmountInput.value);
+            let reqAcc = withdrawAccInput.value.trim();
+
+            if (isNaN(reqAmount) || reqAmount <= 0) {
+                showMessage('❌ សូមបញ្ចូលចំនួនទឹកប្រាក់ចង់ដក!');
+                return;
+            }
+            if (reqAcc === '') {
+                showMessage('❌ សូមបញ្ចូលឈ្មោះធនាគារ និងលេខគណនី!');
+                return;
+            }
+
+            if (rielMoney >= reqAmount) {
+                rielMoney -= reqAmount;
+                saveCoinsToStorage();
+
+                let adminTelegram = "Hengmenghong"; 
+                let msg = `សួស្តី Admin, ខ្ញុំបាទ/នាងខ្ញុំឈ្មោះ "${currentPlayerName}" សូមស្នើសុំដកប្រាក់ចំនួន ${reqAmount.toLocaleString()} រៀល។ ព័ត៌មានទទួលប្រាក់: ${reqAcc}`;
+                let telegramUrl = `https://t.me/${adminTelegram}?text=${encodeURIComponent(msg)}`;
+                
+                withdrawAmountInput.value = '';
+                withdrawAccInput.value = '';
+                
+                showMessage('📤 កំពុងបញ្ជូនសំណើទៅ Telegram Admin...');
+                setTimeout(() => {
+                    window.open(telegramUrl, '_blank');
+                }, 1000);
+            } else {
+                showMessage('❌ ប្រាក់រៀលក្នុងកាបូបមិនគ្រប់គ្រាន់ទេ!');
+            }
+        }
+
+        function openCharacterScreen() {
+            startScreen.style.display = 'none';
+            characterScreen.style.display = 'flex';
+            highlightSelectedChar();
+        }
+
+        function closeCharacterScreen() {
+            characterScreen.style.display = 'none';
+            startScreen.style.display = 'flex';
+        }
+
+        function selectCharacter(charEmoji, cardId) {
+            currentCharacter = charEmoji;
+            player.innerText = currentCharacter;
+            localStorage.setItem('saved_player_char', currentCharacter);
+            highlightSelectedChar();
+            showMessage('✅ ដូរតួអង្គជោគជ័យ!');
+        }
+
+        function highlightSelectedChar() {
+            document.querySelectorAll('.char-card').forEach(card => card.classList.remove('selected'));
+            if (currentCharacter === '🧙‍♂️') document.getElementById('char-wizard').classList.add('selected');
+            else if (currentCharacter === '🦸‍♂️') document.getElementById('char-hero').classList.add('selected');
+            else if (currentCharacter === '🤖') document.getElementById('char-robot').classList.add('selected');
+            else if (currentCharacter === '🐱') document.getElementById('char-cat').classList.add('selected');
+            else if (currentCharacter === '🥷') document.getElementById('char-ninja').classList.add('selected');
+        }
+
+        function openVaultScreen() {
+            coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
+            rielMoney = parseInt(localStorage.getItem('saved_permanent_riel')) || 0;
+            saveCoinsToStorage();
+            startScreen.style.display = 'none';
+            vaultScreen.style.display = 'flex';
+        }
+
+        function closeVaultScreen() {
+            vaultScreen.style.display = 'none';
+            startScreen.style.display = 'flex';
+        }
+
+        function openExternalShop() {
+            coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
+            extShopCoins.innerText = coins;
+            vaultScreen.style.display = 'none';
+            externalShopScreen.style.display = 'flex';
+        }
+
+        function closeExternalShop() {
+            externalShopScreen.style.display = 'none';
+            vaultScreen.style.display = 'flex';
+        }
+
+        function toggleEditName() {
+            nameInputContainer.style.display = 'block';
+            startNameInput.value = currentPlayerName;
+            startNameInput.focus();
+        }
+
+        function saveNewName() {
+            let newName = startNameInput.value.trim();
+            if (newName) {
+                currentPlayerName = newName;
+                currentNameLabel.innerText = currentPlayerName;
+                localStorage.setItem('saved_player_name', currentPlayerName);
+                showMessage('✅ ដូរឈ្មោះជោគជ័យ!');
+            }
+            nameInputContainer.style.display = 'none';
+        }
+
+        function loadLeaderboard() {
+            leaderboardList.innerHTML = '';
+            let lb = JSON.parse(localStorage.getItem('real_player_leaderboard')) || [];
+            
+            if (lb.length === 0) {
+                leaderboardList.innerHTML = '<div style="text-align:center; color:#aaa; padding: 15px;">គ្មានទិន្នន័យពិន្ទុនៅឡើយទេ</div>';
+                return;
+            }
+
+            lb.sort((a, b) => b.score - a.score);
+            lb.forEach((item, index) => {
+                let div = document.createElement('div');
+                div.classList.add('lb-item');
+                let medal = index === 0 ? '🥇 ' : index === 1 ? '🥈 ' : index === 2 ? '🥉 ' : `${index + 1}. `;
+                div.innerHTML = `<span>${medal}${item.name}</span> <span style="color:#ffd700;">${item.score} ពិន្ទុ</span>`;
+                leaderboardList.appendChild(div);
+            });
+        }
+
+        function openLeaderboard() {
+            loadLeaderboard();
+            startScreen.style.display = 'none';
+            leaderboardScreen.style.display = 'flex';
+        }
+
+        function closeLeaderboard() {
+            leaderboardScreen.style.display = 'none';
+            startScreen.style.display = 'flex';
+        }
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let isMusicPlaying = false;
+        let musicInterval = null;
+        const melodyNotes = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25];
+        
+        function toggleMusic() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            isMusicPlaying = !isMusicPlaying;
+            if (isMusicPlaying) {
+                musicToggleBtn.innerText = '🎵 បើកភ្លេង';
+                musicToggleBtn.classList.add('playing');
+                startBGM();
+            } else {
+                musicToggleBtn.innerText = '🔇 បិទភ្លេង';
+                musicToggleBtn.classList.remove('playing');
+                stopBGM();
+            }
+        }
+
+        function playBGMNote() {
+            if (!isMusicPlaying) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'triangle';
+            const note = melodyNotes[Math.floor(Math.random() * melodyNotes.length)];
+            osc.frequency.setValueAtTime(note, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+        }
+
+        function startBGM() {
+            if (musicInterval) clearInterval(musicInterval);
+            musicInterval = setInterval(playBGMNote, 500);
+        }
+
+        function stopBGM() {
+            if (musicInterval) {
+                clearInterval(musicInterval);
+                musicInterval = null;
+            }
+        }
+
+        function showMessage(text) {
+            notification.innerText = text;
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 1200);
+        }
+
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'score') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15);
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.15);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            } else if (type === 'gift') {
+                const now = audioCtx.currentTime;
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.setValueAtTime(600, now + 0.1);
+                osc.frequency.setValueAtTime(900, now + 0.2);
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'hurt') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(40, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'nextLevel') {
+                const now = audioCtx.currentTime;
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now);       
+                osc.frequency.setValueAtTime(659.25, now + 0.1); 
+                osc.frequency.setValueAtTime(783.99, now + 0.2); 
+                osc.frequency.setValueAtTime(1046.50, now + 0.3);
+                
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.7);
+                osc.start(now);
+                osc.stop(now + 0.7);
+            }
+        }
+
+        function createExplosionEffect(x, y, type) {
+            const expDiv = document.createElement('div');
+            expDiv.classList.add('explosion');
+            expDiv.innerText = (type === 'bomb') ? '💥' : (type === 'gift') ? '🎉' : '🔥';
+            expDiv.style.left = (x - 10) + 'px';
+            expDiv.style.top = (y - 10) + 'px';
+            gameArea.appendChild(expDiv);
+            setTimeout(() => expDiv.remove(), 400);
+        }
+
+        startBtn.addEventListener('click', () => {
+            if (gameTickets <= 0) {
+                showMessage('❌ អស់កាតលេងហើយ! សូមស្នើសុំទិញកាតសិន');
+                return;
+            }
+
+            gameTickets--;
+            saveCoinsToStorage();
+
+            startScreen.style.display = 'none';
+            isGameStarted = true;
+            ingameExitBtn.style.display = 'inline-block'; 
+            updateThemeForLevel();
+            if (!isMusicPlaying) toggleMusic();
+            requestAnimationFrame(gameLoop);
+        });
+
+        function handleMove(clientX) {
+            if (!isGameStarted || isGameOver) return;
+            const rect = gameArea.getBoundingClientRect();
+            let x = clientX - rect.left - 22;
+            if (x < 0) x = 0;
+            if (x > gameArea.offsetWidth - 45) x = gameArea.offsetWidth - 45;
+            playerX = x;
+            player.style.left = playerX + 'px';
+        }
+
+        gameArea.addEventListener('mousemove', (e) => handleMove(e.clientX));
+        gameArea.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) handleMove(e.touches[0].clientX);
+        }, { passive: true });
+        gameArea.addEventListener('click', (e) => handleMove(e.clientX));
+
+        function spawnItem() {
+            const itemElement = document.createElement('div');
+            itemElement.classList.add('item');
+            
+            const rand = Math.random();
+            let type = '';
+            if (rand < 0.22) {
+                type = 'goblin';
+                itemElement.innerText = '👹';
+            } else if (rand < 0.44) {
+                type = 'bomb';
+                itemElement.innerText = '💣';
+            } else if (rand < 0.60) {
+                type = 'gift';
+                itemElement.innerText = '🎁';
+            } else {
+                type = 'gem';
+                const gems = ['💎', '💍', '🪙', '⭐'];
+                itemElement.innerText = gems[Math.floor(Math.random() * gems.length)];
+            }
+
+            let itemX = Math.random() * (gameArea.offsetWidth - 35);
+            let itemY = -40;
+            let speed = (1.0 + Math.random() * 0.8) + (level * 0.05);
+
+            itemElement.style.left = itemX + 'px';
+            itemElement.style.top = itemY + 'px';
+            gameArea.appendChild(itemElement);
+
+            activeItems.push({ element: itemElement, x: itemX, y: itemY, speed: speed, type: type });
+        }
+
+        function gameLoop() {
+            if (!isGameStarted || isGameOver) return;
+
+            spawnTimer++;
+            if (spawnTimer > 65) {
+                spawnItem();
+                spawnTimer = 0;
+            }
+
+            for (let i = activeItems.length - 1; i >= 0; i--) {
+                let obj = activeItems[i];
+                obj.y += obj.speed;
+                obj.element.style.top = obj.y + 'px';
+
+                const playerRect = player.getBoundingClientRect();
+                const itemRect = obj.element.getBoundingClientRect();
+
+                if (
+                    itemRect.left < playerRect.right &&
+                    itemRect.right > playerRect.left &&
+                    itemRect.top < playerRect.bottom &&
+                    itemRect.bottom > playerRect.top
+                ) {
+                    const gameRect = gameArea.getBoundingClientRect();
+                    let effectX = itemRect.left - gameRect.left;
+                    let effectY = itemRect.top - gameRect.top;
+
+                    obj.element.remove();
+                    activeItems.splice(i, 1);
+
+                    if (obj.type === 'gem') {
+                        let addScore = doubleScoreActive ? 20 : 10;
+                        score += addScore;
+                        scoreDisplay.innerText = score;
+                        playSound('score');
+                        if (score >= targetScore) {
+                            ingameExitBtn.style.display = 'none';
+                            triggerShop();
+                            return;
+                        }
+                    } else if (obj.type === 'gift') {
+                        playSound('gift');
+                        createExplosionEffect(effectX, effectY, 'gift');
+                        
+                        let giftRand = Math.random();
+                        if (giftRand < 0.35) {
+                            coins += 50;
+                            saveCoinsToStorage();
+                            showMessage('🎁 បានកាដូ: 🪙 ទទួលបាន 50 កាក់!');
+                        } else if (giftRand < 0.70) {
+                            if (lives < 5) {
+                                lives++;
+                                updateLivesUI();
+                                showMessage('🎁 បានកាដូ: ❤️ បន្ថែមឈាម ១!');
+                            } else {
+                                inventory.life++;
+                                updateInventoryUI();
+                                showMessage('🎁 បានកាដូ: ❤️ រក្សាទុកឈាមក្នុងកាបូប!');
+                            }
+                        } else {
+                            inventory.shield++;
+                            updateInventoryUI();
+                            showMessage('🎁 បានកាដូ: 🛡️ បាន Shield ការពារ ១!');
+                        }
+                    } else {
+                        createExplosionEffect(effectX, effectY, obj.type);
+                        if (hasShield) {
+                            hasShield = false;
+                            showMessage('🛡️ Shield ការពារការខូចខាត!');
+                            player.innerText = currentCharacter;
+                        } else {
+                            lives--;
+                            updateLivesUI();
+                            playSound('hurt');
+                            if (lives <= 0) {
+                                isGameOver = true;
+                                ingameExitBtn.style.display = 'none';
+                                stopBGM();
+                                activeItems.forEach(item => item.element.remove());
+                                activeItems = [];
+                                
+                                let totalFinalScore = score + ((level - 1) * 100);
+                                finalScoreText.innerText = totalFinalScore;
+                                saveScoreToLeaderboard(currentPlayerName, totalFinalScore);
+
+                                gameOverScreen.style.display = 'flex';
+                                return;
+                            }
+                        }
+                    }
+                    continue;
+                }
+
+                if (obj.y > gameArea.offsetHeight) {
+                    obj.element.remove();
+                    activeItems.splice(i, 1);
+                    if (obj.type === 'gem') {
+                        score -= 10;
+                        if (score < 0) score = 0;
+                        scoreDisplay.innerText = score;
+                        playSound('hurt');
+                    }
+                }
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function saveScoreToLeaderboard(name, totalScore) {
+            let lb = JSON.parse(localStorage.getItem('real_player_leaderboard')) || [];
+            lb.push({ name: name, score: totalScore });
+            lb.sort((a, b) => b.score - a.score);
+            lb = lb.slice(0, 10);
+            localStorage.setItem('real_player_leaderboard', JSON.stringify(lb));
+        }
+
+        function restartGame() {
+            location.reload();
+        }
+
+        function exitGameDuringPlay() {
+            isGameStarted = false;
+            isGameOver = true;
+            ingameExitBtn.style.display = 'none';
+            stopBGM();
+            activeItems.forEach(item => item.element.remove());
+            activeItems = [];
+
+            let totalFinalScore = score + ((level - 1) * 100);
+            saveScoreToLeaderboard(currentPlayerName, totalFinalScore);
+            showMessage('🚪 ចាកចេញ និងរក្សាទុកពិន្ទុជោគជ័យ!');
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        }
+
+        function triggerShop() {
+            playSound('nextLevel');
+            isGameStarted = false;
+            activeItems.forEach(obj => obj.element.remove());
+            activeItems = [];
+
+            coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
+            let earnedCoins = 50 + (level * 10);
+            coins += earnedCoins; 
+            saveCoinsToStorage();
+
+            if (level >= 30) {
+                showMessage('🏆 ឈ្នះទាំង 30 វគ្គ!');
+                stopBGM();
+                setTimeout(() => location.reload(), 2000);
+                return;
+            }
+
+            shopScreen.style.display = 'flex';
+        }
+
+        function buyItem(itemType) {
+            coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
+            let prices = { life: 20, shield: 35, speed: 25, double: 50 };
+
+            if (coins >= prices[itemType]) {
+                coins -= prices[itemType];
+                saveCoinsToStorage();
+                
+                if (itemType === 'life') {
+                    if (lives < 5) {
+                        lives++;
+                        updateLivesUI();
+                        showMessage('❤️ បន្ថែមឈាមជោគជ័យ!');
+                    } else {
+                        inventory.life++;
+                        updateInventoryUI();
+                        showMessage('❤️ ឈាមเต็ม 5 ហើយ! រក្សាទុកក្នុងកាបូប');
+                    }
+                } else {
+                    inventory[itemType]++;
+                    updateInventoryUI();
+                    showMessage('✅ ទិញបានជោគជ័យ!');
+                }
+            } else {
+                showMessage('❌ កាក់ក្នុងកាបូបមិនគ្រប់គ្រាន់ទេ!');
+            }
+        }
+
+        function buyItemExternal(itemType) {
+            coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
+            let prices = { life: 20, shield: 35, speed: 25, double: 50 };
+
+            if (coins >= prices[itemType]) {
+                coins -= prices[itemType];
+                saveCoinsToStorage();
+                
+                if (itemType === 'life') {
+                    if (lives < 5) {
+                        lives++;
+                        updateLivesUI();
+                        showMessage('❤️ បន្ថែមឈាមជោគជ័យ!');
+                    } else {
+                        inventory.life++;
+                        updateInventoryUI();
+                        showMessage('❤️ ឈាមเต็ม 5 ហើយ! រក្សាទុកក្នុងកាបូប');
+                    }
+                } else {
+                    inventory[itemType]++;
+                    updateInventoryUI();
+                    showMessage('✅ ទិញបានជោគជ័យ!');
+                }
+                extShopCoins.innerText = coins;
+            } else {
+                showMessage('❌ កាក់ក្នុងកាបូបមិនគ្រប់គ្រាន់ទេ!');
+            }
+        }
+
+        function useItem(itemType) {
+            if (!isGameStarted || isGameOver) return;
+            if (inventory[itemType] > 0) {
+                if (itemType === 'life') {
+                    if (lives < 5) {
+                        inventory[itemType]--;
+                        updateInventoryUI();
+                        lives++;
+                        updateLivesUI();
+                        showMessage('❤️ បន្ថែមឈាមជោគជ័យ!');
+                    } else {
+                        showMessage('❌ ឈាមមានពេញ 5 ហើយ!');
+                    }
+                } else {
+                    inventory[itemType]--;
+                    updateInventoryUI();
+
+                    if (itemType === 'shield') {
+                        hasShield = true;
+                        player.innerText = '🛡️' + currentCharacter;
+                        showMessage('🛡️ បើកដំណើរការ Shield!');
+                    } else if (itemType === 'speed') {
+                        showMessage('⚡ ដំណើរការរត់លឿន!');
+                    } else if (itemType === 'double') {
+                        doubleScoreActive = true;
+                        showMessage('⭐ ពិន្ទុ x2 ដំណើរការ!');
+                    }
+                }
+            } else {
+                showMessage('❌ គ្មានរបស់នេះក្នុងកាបូបទេ!');
+            }
+        }
+
+        function updateInventoryUI() {
+            document.getElementById('count-life').innerText = inventory.life;
+            document.getElementById('count-shield').innerText = inventory.shield;
+            document.getElementById('count-speed').innerText = inventory.speed;
+            document.getElementById('count-double').innerText = inventory.double;
+        }
+
+        function nextLevelStart() {
+            shopScreen.style.display = 'none';
+            level++;
+            score = 0;
+            targetScore = level * 100;
+            
+            levelDisplay.innerText = level;
+            scoreDisplay.innerText = score;
+            targetDisplay.innerText = targetScore;
+
+            updateThemeForLevel();
+
+            isGameStarted = true;
+            ingameExitBtn.style.display = 'inline-block';
+            spawnTimer = 0;
+            requestAnimationFrame(gameLoop);
+            showMessage(`🎉 ចូលដល់វគ្គទី ${level}`);
+        }
+
+        function updateLivesUI() {
+            let hearts = '';
+            for (let i = 0; i < lives; i++) {
+                hearts += '❤️';
+            }
+            livesDisplay.innerText = hearts;
+        }
+    </script>
+
 </body>
-</html>
+                                                                                                           </html>
