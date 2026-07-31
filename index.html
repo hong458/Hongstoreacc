@@ -143,6 +143,8 @@
             font-family: 'Kantumruy Pro', sans-serif;
             outline: none;
             margin-top: 4px;
+            text-decoration: none;
+            display: inline-block;
         }
         .main-btn:active { transform: scale(0.95); }
 
@@ -150,6 +152,13 @@
             background: #34495e;
             border: 1.5px solid #f1c40f;
             color: white;
+        }
+
+        .fb-btn {
+            background: #1877f2;
+            border: 1.5px solid #ffd700;
+            color: white;
+            box-shadow: 0 4px 15px rgba(24, 119, 242, 0.4);
         }
 
         .edit-name-btn {
@@ -169,7 +178,6 @@
         #vault-screen { display: none; }
         #external-shop-screen { display: none; }
         #character-screen { display: none; }
-        #payment-screen { display: none; }
         
         .full-leaderboard-box {
             width: 85%;
@@ -383,13 +391,6 @@
                 <h2>🎮 ត្រៀមខ្លួនហើយឬยัง?</h2>
                 <p>ឈ្មោះអ្នកលេង:</p>
                 <div id="current-name-label" style="font-size: 15px; color: #ffd700; font-weight: bold; margin-bottom: 4px; background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 8px; border: 1px solid #ffd700;">លេខ១</div>
-                
-                <!-- ផ្នែកទិញកាតលេងហ្គេម (ផ្ញើសំណើទៅ Telegram Admin) -->
-                <div style="background: rgba(255,255,255,0.08); padding: 6px; border-radius: 8px; width: 92%; margin: 4px 0; border: 1px solid #3498db;">
-                    <p style="font-size: 9px; color: #3498db; margin: 0 0 3px 0;">🎟️ ទិញកាតលេង (100 សន្លឹក = 500 រៀល)</p>
-                    <p style="font-size: 10px; color: #ffd700; margin: 0 0 3px 0;">កាតលេងសល់: <span id="ticket-count-display">0</span> សន្លឹក</p>
-                    <button class="main-btn" style="padding: 4px 10px; font-size: 10px; background: #3498db; margin-top: 0;" onclick="openPaymentScreen()">💳 ស្នើសុំទិញកាត (ផ្ញើ Telegram)</button>
-                </div>
 
                 <div id="name-input-container" style="display:none; width:100%; margin-top: 4px;">
                     <input type="text" id="start-name-input" class="player-name-input" placeholder="សរសេរឈ្មោះថ្មី..." maxlength="15">
@@ -398,33 +399,19 @@
                 </div>
 
                 <div id="start-buttons-container" style="margin-top: 4px;">
-                    <button class="main-btn" id="start-btn">▶ ចាប់ផ្តើមលេង (-1 កាត)</button>
+                    <button class="main-btn" id="start-btn">▶ ចាប់ផ្តើមលេង</button>
                     <br>
                     <button class="main-btn secondary-btn" onclick="openCharacterScreen()">🧙‍♂️ ដូរតួអង្គលេង</button>
                     <br>
                     <button class="main-btn secondary-btn" onclick="openVaultScreen()">🪙 កាបូបកាក់ & ដកលុយ</button>
                     <br>
+                    <!-- ប៊ូតុងចូលទៅកាន់ Facebook ផ្ទាល់ខ្លួន -->
+                    <a href="https://www.facebook.com/meng.hong.374594?mibextid=ZbWKwL" target="_blank" class="main-btn fb-btn" style="padding: 6px 14px; font-size: 11px; margin-top: 4px;">🌐 ទំនាក់ទំនង Facebook ផ្ទាល់ខ្លួន</a>
+                    <br>
                     <button class="edit-name-btn" onclick="toggleEditName()">✍️ ដូរឈ្មោះ</button>
                     <br>
                     <button class="main-btn secondary-btn" onclick="openLeaderboard()">🏆 តារាងចំណាត់ថ្នាក់</button>
                 </div>
-            </div>
-
-            <!-- Payment Request Screen (Telegram Form) -->
-            <div id="payment-screen" class="overlay-screen">
-                <h2>📨 ស្នើសុំទិញកាតលេងហ្គេម</h2>
-                <p>សូមបំពេញព័ត៌មាន រួចចុចផ្ញើទៅ Telegram Admin:</p>
-                
-                <div style="width: 90%; margin: 6px 0;">
-                    <input type="text" id="buyer-telegram" class="player-name-input" placeholder="Username Telegram របស់អ្នក (ឧ. @name)" style="width: 90%;">
-                    <input type="text" id="buyer-phone" class="player-name-input" placeholder="លេខទូរសព្ទបង់ប្រាក់..." style="width: 90%; margin-top: 4px;">
-                </div>
-
-                <p style="color: #ffd700; font-size: 10px; text-align: center;">បញ្ជាក់៖ ក្រោយពេលចុចផ្ញើ Admin នឹងឆែកមើល ហើយផ្ដល់សន្លឹកកាតជូនអ្នកវិញ។</p>
-                
-                <button class="main-btn" style="background: #25d366; padding: 6px 14px; font-size: 11px;" onclick="sendBuyRequestToTelegram()">📤 ផ្ញើសំណើទៅ Telegram Admin</button>
-                <br>
-                <button class="main-btn secondary-btn" style="padding: 5px 12px; font-size: 11px;" onclick="closePaymentScreen()">⬅️ ត្រឡប់ក្រោយ</button>
             </div>
 
             <!-- Character Selection Screen -->
@@ -469,7 +456,7 @@
                 </div>
 
                 <div style="background: rgba(255,255,255,0.08); padding: 6px; border-radius: 8px; width: 92%; margin: 4px 0; border: 1px solid #2ecc71;">
-                    <p style="font-size: 9px; color: #2ecc71; margin: 0 0 3px 0;">🏧 ស្នើសុំដកលុយពិត (ផ្ញើជូន Admin)</p>
+                    <p style="font-size: 9px; color: #2ecc71; margin: 0 0 3px 0;">🏧 ស្នើសុំដកលុយពិត</p>
                     <input type="number" id="withdraw-amount-input" class="player-name-input" placeholder="ចំនួនរៀលចង់ដក..." style="width: 80%; margin-bottom: 3px; padding: 4px;">
                     <input type="text" id="withdraw-acc-input" class="player-name-input" placeholder="ឈ្មោះធនាគារ និងលេខគណនី..." style="width: 80%; margin-bottom: 3px; padding: 4px;">
                     <button class="main-btn" style="padding: 4px 10px; font-size: 10px; background: #e67e22;" onclick="requestWithdrawMoney()">📤 ស្នើសុំដកលុយ</button>
@@ -590,7 +577,6 @@
         const vaultScreen = document.getElementById('vault-screen');
         const externalShopScreen = document.getElementById('external-shop-screen');
         const characterScreen = document.getElementById('character-screen');
-        const paymentScreen = document.getElementById('payment-screen');
         const leaderboardScreen = document.getElementById('leaderboard-screen');
         const shopScreen = document.getElementById('shop-screen');
         const gameOverScreen = document.getElementById('gameover-screen');
@@ -604,9 +590,6 @@
         const currentNameLabel = document.getElementById('current-name-label');
         const nameInputContainer = document.getElementById('name-input-container');
         const leaderboardList = document.getElementById('leaderboard-list');
-        const ticketCountDisplay = document.getElementById('ticket-count-display');
-        const buyerTelegram = document.getElementById('buyer-telegram');
-        const buyerPhone = document.getElementById('buyer-phone');
 
         let score = 0;
         let level = 1;
@@ -614,11 +597,9 @@
         
         let coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
         let rielMoney = parseInt(localStorage.getItem('saved_permanent_riel')) || 0;
-        let gameTickets = parseInt(localStorage.getItem('saved_game_tickets')) || 0;
 
         coinsDisplay.innerText = coins;
         vaultRielDisplay.innerText = rielMoney.toLocaleString();
-        ticketCountDisplay.innerText = gameTickets;
 
         let targetScore = 100;
         let playerX = gameArea.offsetWidth / 2 - 22;
@@ -657,45 +638,12 @@
         function saveCoinsToStorage() {
             localStorage.setItem('saved_permanent_coins', coins);
             localStorage.setItem('saved_permanent_riel', rielMoney);
-            localStorage.setItem('saved_game_tickets', gameTickets);
 
             coinsDisplay.innerText = coins;
             vaultCoinsDisplay.innerText = coins;
             vaultRielDisplay.innerText = rielMoney.toLocaleString();
             shopCoins.innerText = coins;
             extShopCoins.innerText = coins;
-            ticketCountDisplay.innerText = gameTickets;
-        }
-
-        function openPaymentScreen() {
-            startScreen.style.display = 'none';
-            paymentScreen.style.display = 'flex';
-        }
-
-        function closePaymentScreen() {
-            paymentScreen.style.display = 'none';
-            startScreen.style.display = 'flex';
-        }
-
-        // មុខងារផ្ញើសំណើទិញកាតទៅកាន់ Telegram របស់អ្នកផ្ទាល់
-        function sendBuyRequestToTelegram() {
-            let tUser = buyerTelegram.value.trim();
-            let phoneNum = buyerPhone.value.trim();
-
-            if (tUser === '' || phoneNum === '') {
-                showMessage('❌ សូមបំពេញ Telegram Username និងលេខទូរសព្ទឱ្យបានគ្រប់គ្រាន់!');
-                return;
-            }
-
-            let adminTelegram = "https://t.me/+VhDo7DEDoYo4ZGU1"; // Telegram Admin របស់អ្នក
-            let msg = `🛒 សំណើសុំទិញកាតលេងហ្គេមថ្មី!\n\n👤 ឈ្មោះក្នុងហ្គេម: ${currentPlayerName}\n📱 Telegram: ${tUser}\n☎️ លេខទូរសព្ទបង់ប្រាក់: ${phoneNum}\n🎟️ ចំនួនសំណើ: 100 សន្លឹក (500 រៀល)\n\nសូម Admin ពិនិត្យនិងផ្ដល់សន្លឹកកាតជូនអតិថិជននេះផង!`;
-            let telegramUrl = `https://t.me/${adminTelegram}?text=${encodeURIComponent(msg)}`;
-
-            showMessage('📤 កំពុងបញ្ជូនសំណើទៅ Telegram Admin...');
-            setTimeout(() => {
-                window.open(telegramUrl, '_blank');
-                closePaymentScreen();
-            }, 1000);
         }
 
         function exchangeCoinsToMoney() {
@@ -710,7 +658,7 @@
                 let actualCoinsUsed = Math.floor(exchangeVal / 10000) * 10000;
 
                 if (actualCoinsUsed <= 0) {
-                    showMessage('❌ យ៉ាងតិចត្រូវមាន 10,000 កាក់ទើបដូរបាន!');
+                    showMessage('❌ យ៉ាងតិចត្រូវមាន 10,000 កាក់ទើបដូរได้!');
                     return;
                 }
 
@@ -740,18 +688,9 @@
             if (rielMoney >= reqAmount) {
                 rielMoney -= reqAmount;
                 saveCoinsToStorage();
-
-                let adminTelegram = "https://t.me/+VhDo7DEDoYo4ZGU1"; 
-                let msg = `សួស្តី Admin, ខ្ញុំបាទ/នាងខ្ញុំឈ្មោះ "${currentPlayerName}" សូមស្នើសុំដកប្រាក់ចំនួន ${reqAmount.toLocaleString()} រៀល។ ព័ត៌មានទទួលប្រាក់: ${reqAcc}`;
-                let telegramUrl = `https://t.me/${adminTelegram}?text=${encodeURIComponent(msg)}`;
-                
                 withdrawAmountInput.value = '';
                 withdrawAccInput.value = '';
-                
-                showMessage('📤 កំពុងបញ្ជូនសំណើទៅ Telegram Admin...');
-                setTimeout(() => {
-                    window.open(telegramUrl, '_blank');
-                }, 1000);
+                showMessage('✅ ស្នើសុំដកប្រាក់ជោគជ័យ! (រង់ចាំការទូទាត់)');
             } else {
                 showMessage('❌ ប្រាក់រៀលក្នុងកាបូបមិនគ្រប់គ្រាន់ទេ!');
             }
@@ -970,14 +909,6 @@
         }
 
         startBtn.addEventListener('click', () => {
-            if (gameTickets <= 0) {
-                showMessage('❌ អស់កាតលេងហើយ! សូមស្នើសុំទិញកាតសិន');
-                return;
-            }
-
-            gameTickets--;
-            saveCoinsToStorage();
-
             startScreen.style.display = 'none';
             isGameStarted = true;
             ingameExitBtn.style.display = 'inline-block'; 
@@ -1317,4 +1248,4 @@
     </script>
 
 </body>
-                                                                                                           </html>
+                        </html>
