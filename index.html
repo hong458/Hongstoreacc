@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HongStoreAcc - ហ្គេមតារាងចំណាត់ថ្នាក់ពិត</title>
+    <title>HongStoreAcc - ហ្គេមតារាងចំណាត់ថ្នាក់ពិត (Cloud Sync)</title>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
+    <!-- បញ្ចូល Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
     <style>
         * {
             -webkit-tap-highlight-color: transparent;
@@ -405,7 +408,6 @@
                     <br>
                     <button class="main-btn secondary-btn" onclick="openVaultScreen()">🪙 កាបូបកាក់ & ដកលុយ</button>
                     <br>
-                    <!-- ប៊ូតុងចូលទៅកាន់ Facebook ផ្ទាល់ខ្លួន -->
                     <a href="https://www.facebook.com/meng.hong.374594?mibextid=ZbWKwL" target="_blank" class="main-btn fb-btn" style="padding: 6px 14px; font-size: 11px; margin-top: 4px;">🌐 ទំនាក់ទំនង Facebook ផ្ទាល់ខ្លួន</a>
                     <br>
                     <button class="edit-name-btn" onclick="toggleEditName()">✍️ ដូរឈ្មោះ</button>
@@ -498,9 +500,9 @@
 
             <!-- Leaderboard Screen -->
             <div id="leaderboard-screen" class="overlay-screen">
-                <h2>🏆 តារាងពិន្ទុកំពូល</h2>
+                <h2>🏆 តារាងពិន្ទុកំពូល (Cloud Sync)</h2>
                 <div class="full-leaderboard-box">
-                    <div id="leaderboard-list"></div>
+                    <div id="leaderboard-list">កំពុងទាញទិន្នន័យ...</div>
                 </div>
                 <button class="main-btn secondary-btn" onclick="closeLeaderboard()">⬅️ ត្រឡប់ក្រោយ</button>
             </div>
@@ -560,6 +562,24 @@
     </div>
 
     <script>
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "SENDER_ID",
+            appId: "APP_ID"
+        };
+
+        try {
+            firebase.initializeApp(firebaseConfig);
+        } catch (e) {
+            console.log("Firebase initialized error or config needed:", e);
+        }
+        
+        const db = firebase.database ? firebase.database() : null;
+
         const player = document.getElementById('player');
         const gameArea = document.getElementById('game-area');
         const scoreDisplay = document.getElementById('score-display');
@@ -767,15 +787,36 @@
         }
 
         function loadLeaderboard() {
-            leaderboardList.innerHTML = '';
+            leaderboardList.innerHTML = 'កំពុងទាញទិន្នន័យ...';
+            if (db) {
+                db.ref('leaderboard').orderByChild('score').limitToLast(10).once('value', (snapshot) => {
+                    let lb = [];
+                    snapshot.forEach((childSnapshot) => {
+                        lb.push(childSnapshot.val());
+                    });
+                    lb.sort((a, b) => b.score - a.score);
+                    renderLeaderboardUI(lb);
+                }, (error) => {
+                    fallbackLocalLeaderboard();
+                });
+            } else {
+                fallbackLocalLeaderboard();
+            }
+        }
+
+        function fallbackLocalLeaderboard() {
             let lb = JSON.parse(localStorage.getItem('real_player_leaderboard')) || [];
-            
+            lb.sort((a, b) => b.score - a.score);
+            renderLeaderboardUI(lb);
+        }
+
+        function renderLeaderboardUI(lb) {
+            leaderboardList.innerHTML = '';
             if (lb.length === 0) {
                 leaderboardList.innerHTML = '<div style="text-align:center; color:#aaa; padding: 15px;">គ្មានទិន្នន័យពិន្ទុនៅឡើយទេ</div>';
                 return;
             }
 
-            lb.sort((a, b) => b.score - a.score);
             lb.forEach((item, index) => {
                 let div = document.createElement('div');
                 div.classList.add('lb-item');
@@ -1074,11 +1115,19 @@
         }
 
         function saveScoreToLeaderboard(name, totalScore) {
-            let lb = JSON.parse(localStorage.getItem('real_player_leaderboard')) || [];
-            lb.push({ name: name, score: totalScore });
-            lb.sort((a, b) => b.score - a.score);
-            lb = lb.slice(0, 10);
-            localStorage.setItem('real_player_leaderboard', JSON.stringify(lb));
+            if (db) {
+                let newPostRef = db.ref('leaderboard').push();
+                newPostRef.set({
+                    name: name,
+                    score: totalScore
+                });
+            } else {
+                let lb = JSON.parse(localStorage.getItem('real_player_leaderboard')) || [];
+                lb.push({ name: name, score: totalScore });
+                lb.sort((a, b) => b.score - a.score);
+                lb = lb.slice(0, 10);
+                localStorage.setItem('real_player_leaderboard', JSON.stringify(lb));
+            }
         }
 
         function restartGame() {
@@ -1248,4 +1297,4 @@
     </script>
 
 </body>
-                    </html>
+                        </html>
