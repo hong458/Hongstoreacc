@@ -371,7 +371,7 @@
         <div id="notification">សារជូនដំណឹង</div>
         
         <div class="header-top">
-            <h1>⚔️ ហ្គេមផ្សងព្រេង 🛡️</h1>
+            <h1>⚔️ ហ្គេមផ្សងព្រេង (ហ្វ្រី 60វគ្គ) 🛡️</h1>
             <div class="header-controls">
                 <button id="ingame-exit-btn" class="top-action-btn" onclick="exitGameDuringPlay()">🚪 ចេញ</button>
                 <button id="music-toggle-btn" class="top-action-btn" onclick="toggleMusic()">🔇 បិទភ្លេង</button>
@@ -379,7 +379,7 @@
         </div>
 
         <div class="info-board">
-            <div class="level-text">វគ្គ: <span id="level-display">1</span>/30</div>
+            <div class="level-text">វគ្គ: <span id="level-display">1</span>/60</div>
             <div>ពិន្ទុ: <span id="score-display">0</span>/<span id="target-display">100</span></div>
             <div class="coins-text" onclick="openVaultScreen()" title="ចុចទីនេះដើម្បីមើលកាក់សន្សំ">កាក់: 🪙<span id="coins-display">0</span></div>
             <div class="lives">ឈាម: <span id="lives-display">❤️❤️❤️❤️❤️</span></div>
@@ -388,7 +388,7 @@
         <div id="game-area">
             <!-- Start Screen -->
             <div id="start-screen" class="overlay-screen">
-                <h2>🎮 ត្រៀមខ្លួនហើយឬยัง?</h2>
+                <h2>🎮 ចូលលេងដោយសេរី (60 វគ្គ)</h2>
                 <p>ឈ្មោះអ្នកលេង:</p>
                 <div id="current-name-label" style="font-size: 15px; color: #ffd700; font-weight: bold; margin-bottom: 4px; background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 8px; border: 1px solid #ffd700;">លេខ១</div>
 
@@ -450,7 +450,7 @@
                 <p style="color: #2ecc71; font-weight: bold;">💵 លុយរៀលសរុប: <span id="vault-riel-display">0</span> រៀល</p>
                 
                 <div style="background: rgba(255,255,255,0.08); padding: 6px; border-radius: 8px; width: 92%; margin: 4px 0; border: 1px solid #ffd700;">
-                    <p style="font-size: 9px; color: #ffd700; margin: 0 0 3px 0;">10,000 កាក់ = 1,000 រៀល (ដូរជាលុយ)</p>
+                    <p style="font-size: 9px; color: #ffd700; margin: 0 0 3px 0;">1,500,000 កាក់ = 4,000 រៀល (ដូរជាលុយ)</p>
                     <input type="number" id="exchange-input" class="player-name-input" placeholder="ចំនួនកាក់ចង់ដូរ..." style="width: 80%; margin-bottom: 3px; padding: 4px;">
                     <button class="main-btn" style="padding: 4px 10px; font-size: 10px;" onclick="exchangeCoinsToMoney()">💸 ប្តូរជាលុយរៀល</button>
                 </div>
@@ -654,11 +654,11 @@
             }
 
             if (coins >= exchangeVal) {
-                let earnedRiel = Math.floor(exchangeVal / 10000) * 1000;
-                let actualCoinsUsed = Math.floor(exchangeVal / 10000) * 10000;
+                let earnedRiel = Math.floor(exchangeVal / 1500000) * 4000;
+                let actualCoinsUsed = Math.floor(exchangeVal / 1500000) * 1500000;
 
                 if (actualCoinsUsed <= 0) {
-                    showMessage('❌ យ៉ាងតិចត្រូវមាន 10,000 កាក់ទើបដូរได้!');
+                    showMessage('❌ យ៉ាងតិចត្រូវមាន 1,500,000 កាក់ទើបដូរបាន!');
                     return;
                 }
 
@@ -956,7 +956,7 @@
 
             let itemX = Math.random() * (gameArea.offsetWidth - 35);
             let itemY = -40;
-            let speed = (1.0 + Math.random() * 0.8) + (level * 0.05);
+            let speed = (1.0 + Math.random() * 0.8) + (level * 0.04);
 
             itemElement.style.left = itemX + 'px';
             itemElement.style.top = itemY + 'px';
@@ -969,7 +969,7 @@
             if (!isGameStarted || isGameOver) return;
 
             spawnTimer++;
-            if (spawnTimer > 65) {
+            if (spawnTimer > 60) {
                 spawnItem();
                 spawnTimer = 0;
             }
@@ -1112,8 +1112,8 @@
             coins += earnedCoins; 
             saveCoinsToStorage();
 
-            if (level >= 30) {
-                showMessage('🏆 ឈ្នះទាំង 30 វគ្គ!');
+            if (level >= 60) {
+                showMessage('🏆 ឈ្នះទាំង 60 វគ្គដោយជោគជ័យ!');
                 stopBGM();
                 setTimeout(() => location.reload(), 2000);
                 return;
@@ -1248,4 +1248,4 @@
     </script>
 
 </body>
-                        </html>
+                    </html>
