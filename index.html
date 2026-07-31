@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HongStoreAcc - ហាងលក់ Account អនឡាញ</title>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-storage-compat.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;600;700&display=swap');
+
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 15px;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        .header-box {
+            text-align: center;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(255, 65, 108, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .header-box h2 {
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: 1px;
+        }
+
+        .header-box p {
+            margin: 5px 0 10px 0;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* ប៊ូតុង Facebook ខាងលើ Header */
+        .fb-header-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #1877f2;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(24, 119, 242, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .fb-header-btn:active {
+            transform: scale(0.95);
+        }
+
+        .form-box, .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 18px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .form-box h3, h3 {
+            color: #333;
+            font-size: 16px;
+            margin-top: 0;
+            margin-bottom: 12px;
+            border-left: 4px solid #ff416c;
+            padding-left: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            margin-bottom: 12px;
+            border: 1px solid #e1e1e1;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 14px;
+            background: #fafafa;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: #ff416c;
+            background: #fff;
+            outline: none;
+            box-shadow: 0 0 5px rgba(255, 65, 108, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            box-shadow: 0 4px 12px rgba(255, 65, 108, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .card {
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .media-container {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .card img, .card video {
+            width: 100%;
+            max-height: 230px;
+            object-fit: cover;
+            display: block;
+            border-radius: 10px;
+        }
+
+        .price-tag {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .card-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .card h4 {
+            margin: 0;
+            color: #222;
+            font-size: 16px;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #666;
+            border-top: 1px solid #f0f0f0;
+            padding-top: 10px;
+        }
+
+        .like-btn {
+            background: #ffebee;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: #ff3b30;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* ប៊ូតុងទិញតាម Facebook លើកាតទំនិញ */
+        .buy-fb-btn {
+            background: #1877f2;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 13px;
+            padding: 7px 14px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 3px 8px rgba(24, 119, 242, 0.3);
+        }
+
+        .comment-section {
+            margin-top: 10px;
+            border-top: 1px dashed #e0e0e0;
+            padding-top: 8px;
+        }
+
+        .comment-input-box {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .comment-input-box input {
+            margin-bottom: 0;
+            font-size: 12px;
+            padding: 8px;
+        }
+
+        .comment-input-box button {
+            padding: 8px 14px;
+            background: #00c853;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .comment-list {
+            font-size: 12px;
+            color: #444;
+            margin-top: 5px;
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 8px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .empty-text {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            padding: 20px;
+        }
+
+        #loadingOverlay {
+            display: none;
+            text-align: center;
+            font-size: 14px;
+            color: #ff416c;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header ហាង + ប៊ូតុង Facebook ផ្ទាល់ខ្លួន -->
+        <div class="header-box">
+            <h2>🔥 HongStoreAcc 🔥</h2>
+            <p>ប្រព័ន្ធដាក់លក់ Account អនឡាញទំនើប</p>
+            <a href="https://www.facebook.com/share/1HZHoWivNf/" target="_blank" class="fb-header-btn">
+                f ទំនាក់ទំនងហ្វេសប៊ុកម្ចាស់ហាង
+            </a>
+        </div>
+
+        <div class="form-box">
+            <h3>➕ បន្ថែម Account ថ្មី</h3>
+            <input type="text" id="accName" placeholder="ឈ្មោះ Account (ឧ: Acc ស្បែកកម្រ)">
+            <input type="text" id="accPrice" placeholder="តម្លៃ (ឧ: $10 ឬ 40,000រៀល)">
+            <input type="file" id="accFile" accept="image/*,video/*">
+            <button class="btn" onclick="addNewAccount()">រក្សាទុកចូលហាងអនឡាញ</button>
+            <div id="loadingOverlay">⏳ កំពុង Upload រូបភាព និងទិន្នន័យ សូមរង់ចាំបន្តិច...</div>
+        </div>
+
+        <h3>📦 បញ្ជី Account ទាំងអស់</h3>
+        <div id="databaseList"><div class="empty-text">🔄 កំពុងទាញយកទិន្នន័យ...</div></div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 🚨 ជំនួសកូដ Firebase របស់អ្នកនៅទីនេះ 🚨
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // ផ្ដើមដំណើរការ Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        // លីង Facebook របស់អ្នក
+        const myFacebookLink = "https://www.facebook.com/share/1HZHoWivNf/";
+
+        // ទាញយកទិន្នន័យមកបង្ហាញដកស្រង់ពី Firebase Realtime
+        function loadAccounts() {
+            db.collection("accounts").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
+                let listDiv = document.getElementById("databaseList");
+                listDiv.innerHTML = ""; 
+
+                if (snapshot.empty) {
+                    listDiv.innerHTML = "<div class='empty-text'>📭 ហាងមិនទាន់មាន Account ដាក់លក់នៅឡើយទេ...</div>";
+                    return;
+                }
+
+                snapshot.forEach((doc) => {
+                    let acc = doc.data();
+                    let docId = doc.id;
+
+                    let mediaElement = acc.fileType.startsWith("video") 
+                        ? `<video src="${acc.fileData}" controls></video>` 
+                        : `<img src="${acc.fileData}" alt="Media">`;
+
+                    let commentsHtml = "";
+                    if (acc.comments && acc.comments.length > 0) {
+                        acc.comments.forEach(c => {
+                            commentsHtml += `<div style="margin-bottom: 4px; border-bottom: 1px solid #eee; padding-bottom: 2px;">💬 ${c}</div>`;
+                        });
+                    } else {
+                        commentsHtml = `<div style="color: #bbb; font-style: italic;">គ្មានខំមិននៅឡើយទេ...</div>`;
+                    }
+
+                    listDiv.innerHTML += `
+                        <div class="card">
+                            <div class="media-container">${mediaElement}</div>
+                            <div class="card-header-info">
+                               <h4>${acc.name}</h4>
+                               <span class="price-tag">${acc.price}</span>
+                            </div>
+                            
+                            <div class="card-actions">
+                                <button class="like-btn" onclick="toggleLike('${docId}', ${acc.likes || 0})">
+                                    ❤️ <span style="font-weight: bold; color: #ff3b30; margin-left: 3px;">${acc.likes || 0}</span>
+                                </button>
+
+                                <!-- ប៊ូតុងទិញតាម Facebook -->
+                                <a href="${myFacebookLink}" target="_blank" class="buy-fb-btn">
+                                    f ទិញតាម Facebook
+                                </a>
+                            </div>
+
+                            <div class="comment-section">
+                                <div class="comment-list">${commentsHtml}</div>
+                                <div class="comment-input-box">
+                                    <input type="text" id="commentInput_${docId}" placeholder="សរសេរមតិយោបល់...">
+                                    <button onclick="addComment('${docId}')">បញ្ជូន</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        // បញ្ចូល Account ថ្មីទៅ Firebase Storage និង Firestore
+        function addNewAccount() {
+            let name = document.getElementById("accName").value.trim();
+            let price = document.getElementById("accPrice").value.trim();
+            let fileInput = document.getElementById("accFile");
+
+            if (name === "" || price === "" || fileInput.files.length === 0) {
+                alert("សូមបំពេញឈ្មោះ តម្លៃ និងជ្រើសរើសរូបភាព ឬវីដេអូឱ្យបានត្រឹមត្រូវ! ⚠️");
+                return;
+            }
+
+            let file = fileInput.files[0];
+            let storageRef = storage.ref('hongstore_media/' + Date.now() + '_' + file.name);
+            
+            document.getElementById("loadingOverlay").style.display = "block";
+
+            storageRef.put(file).then((snapshot) => {
+                snapshot.ref.getDownloadURL().then((downloadURL) => {
+                    db.collection("accounts").add({
+                        name: name,
+                        price: price,
+                        fileData: downloadURL,
+                        fileType: file.type,
+                        likes: 0,
+                        comments: [],
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }).then(() => {
+                        document.getElementById("loadingOverlay").style.display = "none";
+                        document.getElementById("accName").value = "";
+                        document.getElementById("accPrice").value = "";
+                        fileInput.value = "";
+                        alert("បានដាក់លក់ Account ចូលហាងអនឡាញដោយជោគជ័យ! 🎉");
+                    });
+                });
+            }).catch((error) => {
+                document.getElementById("loadingOverlay").style.display = "none";
+                alert("មានបញ្ហាក្នុងការ Upload: " + error.message);
+            });
+        }
+
+        // ប៊ូតុង Like
+        function toggleLike(docId, currentLikes) {
+            db.collection("accounts").doc(docId).update({
+                likes: currentLikes + 1
+            });
+        }
+
+        // បញ្ចូល Comment
+        function addComment(docId) {
+            let inputElem = document.getElementById(`commentInput_${docId}`);
+            let commentText = inputElem.value.trim();
+
+            if (commentText !== "") {
+                db.collection("accounts").doc(docId).get().then((doc) => {
+                    let currentComments = doc.data().comments || [];
+                    currentComments.push(commentText);
+                    
+                    db.collection("accounts").doc(docId).update({
+                        comments: currentComments
+                    }).then(() => {
+                        inputElem.value = "";
+                    });
+                });
+            }
+        }
+
+        // ចាប់ផ្ដើមទាញយកទិន្នន័យពេលបើកវេបសាយ
+        loadAccounts();
+    </script>
+</body>
+</html>
