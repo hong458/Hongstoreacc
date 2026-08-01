@@ -3,11 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HongStoreAcc - ហ្គេមតារាងចំណាត់ថ្នាក់ពិត (Cloud Sync)</title>
+    <title>HongStoreAcc - ហ្គេមផ្សងព្រេង (ហ្វ្រី 60វគ្គ)</title>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
-    <!-- បញ្ចូល Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
     <style>
         * {
             -webkit-tap-highlight-color: transparent;
@@ -89,7 +86,7 @@
         }
         .lives { color: #ff416c; }
         .level-text { color: #00c6ff; }
-        .coins-text { color: #f1c40f; cursor: pointer; text-decoration: underline; }
+        .coins-text { color: #f1c40f; }
 
         #game-area {
             width: 100%;
@@ -177,29 +174,9 @@
             margin-top: 5px;
         }
 
-        #leaderboard-screen { display: none; }
-        #vault-screen { display: none; }
-        #external-shop-screen { display: none; }
         #character-screen { display: none; }
-        
-        .full-leaderboard-box {
-            width: 85%;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 10px;
-            padding: 8px;
-            margin-bottom: 8px;
-            text-align: left;
-            font-size: 11px;
-            max-height: 160px;
-            overflow-y: auto;
-            border: 1px solid #555;
-        }
-        .lb-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 4px 6px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
+        #shop-screen { display: none; }
+        #gameover-screen { display: none; }
 
         .player-name-input {
             padding: 6px 10px;
@@ -214,9 +191,6 @@
             text-align: center;
             outline: none;
         }
-
-        #shop-screen { display: none; }
-        #gameover-screen { display: none; }
 
         .shop-items {
             display: grid;
@@ -384,7 +358,7 @@
         <div class="info-board">
             <div class="level-text">វគ្គ: <span id="level-display">1</span>/60</div>
             <div>ពិន្ទុ: <span id="score-display">0</span>/<span id="target-display">100</span></div>
-            <div class="coins-text" onclick="openVaultScreen()" title="ចុចទីនេះដើម្បីមើលកាក់សន្សំ">កាក់: 🪙<span id="coins-display">0</span></div>
+            <div class="coins-text">កាក់: 🪙<span id="coins-display">0</span></div>
             <div class="lives">ឈាម: <span id="lives-display">❤️❤️❤️❤️❤️</span></div>
         </div>
 
@@ -406,13 +380,9 @@
                     <br>
                     <button class="main-btn secondary-btn" onclick="openCharacterScreen()">🧙‍♂️ ដូរតួអង្គលេង</button>
                     <br>
-                    <button class="main-btn secondary-btn" onclick="openVaultScreen()">🪙 កាបូបកាក់ & ដកលុយ</button>
-                    <br>
                     <a href="https://www.facebook.com/meng.hong.374594?mibextid=ZbWKwL" target="_blank" class="main-btn fb-btn" style="padding: 6px 14px; font-size: 11px; margin-top: 4px;">🌐 ទំនាក់ទំនង Facebook ផ្ទាល់ខ្លួន</a>
                     <br>
                     <button class="edit-name-btn" onclick="toggleEditName()">✍️ ដូរឈ្មោះ</button>
-                    <br>
-                    <button class="main-btn secondary-btn" onclick="openLeaderboard()">🏆 តារាងចំណាត់ថ្នាក់</button>
                 </div>
             </div>
 
@@ -443,68 +413,6 @@
                     </div>
                 </div>
                 <button class="main-btn secondary-btn" onclick="closeCharacterScreen()">⬅️ រក្សាទុក និងត្រឡប់</button>
-            </div>
-
-            <!-- Vault Screen -->
-            <div id="vault-screen" class="overlay-screen">
-                <h2>🪙 កាបូបកាក់ & ដកលុយពិត</h2>
-                <p>កាក់សន្សំ: 🪙 <span id="vault-coins-display">0</span></p>
-                <p style="color: #2ecc71; font-weight: bold;">💵 លុយរៀលសរុប: <span id="vault-riel-display">0</span> រៀល</p>
-                
-                <div style="background: rgba(255,255,255,0.08); padding: 6px; border-radius: 8px; width: 92%; margin: 4px 0; border: 1px solid #ffd700;">
-                    <p style="font-size: 9px; color: #ffd700; margin: 0 0 3px 0;">1,500,000 កាក់ = 4,000 រៀល (ដូរជាលុយ)</p>
-                    <input type="number" id="exchange-input" class="player-name-input" placeholder="ចំនួនកាក់ចង់ដូរ..." style="width: 80%; margin-bottom: 3px; padding: 4px;">
-                    <button class="main-btn" style="padding: 4px 10px; font-size: 10px;" onclick="exchangeCoinsToMoney()">💸 ប្តូរជាលុយរៀល</button>
-                </div>
-
-                <div style="background: rgba(255,255,255,0.08); padding: 6px; border-radius: 8px; width: 92%; margin: 4px 0; border: 1px solid #2ecc71;">
-                    <p style="font-size: 9px; color: #2ecc71; margin: 0 0 3px 0;">🏧 ស្នើសុំដកលុយពិត</p>
-                    <input type="number" id="withdraw-amount-input" class="player-name-input" placeholder="ចំនួនរៀលចង់ដក..." style="width: 80%; margin-bottom: 3px; padding: 4px;">
-                    <input type="text" id="withdraw-acc-input" class="player-name-input" placeholder="ឈ្មោះធនាគារ និងលេខគណនី..." style="width: 80%; margin-bottom: 3px; padding: 4px;">
-                    <button class="main-btn" style="padding: 4px 10px; font-size: 10px; background: #e67e22;" onclick="requestWithdrawMoney()">📤 ស្នើសុំដកលុយ</button>
-                </div>
-
-                <button class="main-btn secondary-btn" style="padding: 5px 12px; font-size: 11px;" onclick="openExternalShop()">🛍️ ចូលទិញរបស់របរ</button>
-                <br>
-                <button class="main-btn secondary-btn" style="padding: 5px 12px; font-size: 11px;" onclick="closeVaultScreen()">⬅️ ត្រឡប់ក្រោយ</button>
-            </div>
-
-            <!-- External Shop Screen -->
-            <div id="external-shop-screen" class="overlay-screen">
-                <h2>🛍️ ហាងទិញទំនិញខាងក្រៅ</h2>
-                <p>កាក់សន្សំរបស់អ្នក: 🪙 <span id="ext-shop-coins">0</span></p>
-                <div class="shop-items">
-                    <div class="shop-card">
-                        <div>❤️ បន្ថែមឈាម</div>
-                        <div>(🪙20)</div>
-                        <button onclick="buyItemExternal('life')">ទិញ</button>
-                    </div>
-                    <div class="shop-card">
-                        <div>🛡️ ការពារ</div>
-                        <div>(🪙35)</div>
-                        <button onclick="buyItemExternal('shield')">ទិញ</button>
-                    </div>
-                    <div class="shop-card">
-                        <div>⚡ រត់លឿន</div>
-                        <div>(🪙25)</div>
-                        <button onclick="buyItemExternal('speed')">ទិញ</button>
-                    </div>
-                    <div class="shop-card">
-                        <div>⭐ ពិន្ទុ x2</div>
-                        <div>(🪙50)</div>
-                        <button onclick="buyItemExternal('double')">ទិញ</button>
-                    </div>
-                </div>
-                <button class="main-btn secondary-btn" onclick="closeExternalShop()">⬅️ ត្រឡប់ទៅកាបូប</button>
-            </div>
-
-            <!-- Leaderboard Screen -->
-            <div id="leaderboard-screen" class="overlay-screen">
-                <h2>🏆 តារាងពិន្ទុកំពូល (Cloud Sync)</h2>
-                <div class="full-leaderboard-box">
-                    <div id="leaderboard-list">កំពុងទាញទិន្នន័យ...</div>
-                </div>
-                <button class="main-btn secondary-btn" onclick="closeLeaderboard()">⬅️ ត្រឡប់ក្រោយ</button>
             </div>
 
             <!-- Game Over Screen -->
@@ -562,24 +470,6 @@
     </div>
 
     <script>
-        const firebaseConfig = {
-            apiKey: "YOUR_API_KEY",
-            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-            databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-            projectId: "YOUR_PROJECT_ID",
-            storageBucket: "YOUR_PROJECT_ID.appspot.com",
-            messagingSenderId: "SENDER_ID",
-            appId: "APP_ID"
-        };
-
-        try {
-            firebase.initializeApp(firebaseConfig);
-        } catch (e) {
-            console.log("Firebase initialized error or config needed:", e);
-        }
-        
-        const db = firebase.database ? firebase.database() : null;
-
         const player = document.getElementById('player');
         const gameArea = document.getElementById('game-area');
         const scoreDisplay = document.getElementById('score-display');
@@ -587,17 +477,8 @@
         const levelDisplay = document.getElementById('level-display');
         const livesDisplay = document.getElementById('lives-display');
         const coinsDisplay = document.getElementById('coins-display');
-        const vaultCoinsDisplay = document.getElementById('vault-coins-display');
-        const vaultRielDisplay = document.getElementById('vault-riel-display');
-        const exchangeInput = document.getElementById('exchange-input');
-        const withdrawAmountInput = document.getElementById('withdraw-amount-input');
-        const withdrawAccInput = document.getElementById('withdraw-acc-input');
-        const extShopCoins = document.getElementById('ext-shop-coins');
         const startScreen = document.getElementById('start-screen');
-        const vaultScreen = document.getElementById('vault-screen');
-        const externalShopScreen = document.getElementById('external-shop-screen');
         const characterScreen = document.getElementById('character-screen');
-        const leaderboardScreen = document.getElementById('leaderboard-screen');
         const shopScreen = document.getElementById('shop-screen');
         const gameOverScreen = document.getElementById('gameover-screen');
         const shopCoins = document.getElementById('shop-coins');
@@ -609,17 +490,13 @@
         const startNameInput = document.getElementById('start-name-input');
         const currentNameLabel = document.getElementById('current-name-label');
         const nameInputContainer = document.getElementById('name-input-container');
-        const leaderboardList = document.getElementById('leaderboard-list');
 
         let score = 0;
         let level = 1;
         let lives = 5;
         
         let coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
-        let rielMoney = parseInt(localStorage.getItem('saved_permanent_riel')) || 0;
-
         coinsDisplay.innerText = coins;
-        vaultRielDisplay.innerText = rielMoney.toLocaleString();
 
         let targetScore = 100;
         let playerX = gameArea.offsetWidth / 2 - 22;
@@ -657,63 +534,8 @@
 
         function saveCoinsToStorage() {
             localStorage.setItem('saved_permanent_coins', coins);
-            localStorage.setItem('saved_permanent_riel', rielMoney);
-
             coinsDisplay.innerText = coins;
-            vaultCoinsDisplay.innerText = coins;
-            vaultRielDisplay.innerText = rielMoney.toLocaleString();
             shopCoins.innerText = coins;
-            extShopCoins.innerText = coins;
-        }
-
-        function exchangeCoinsToMoney() {
-            let exchangeVal = parseInt(exchangeInput.value);
-            if (isNaN(exchangeVal) || exchangeVal <= 0) {
-                showMessage('❌ សូមបញ្ចូលចំនួនកាក់ត្រឹមត្រូវ!');
-                return;
-            }
-
-            if (coins >= exchangeVal) {
-                let earnedRiel = Math.floor(exchangeVal / 1500000) * 4000;
-                let actualCoinsUsed = Math.floor(exchangeVal / 1500000) * 1500000;
-
-                if (actualCoinsUsed <= 0) {
-                    showMessage('❌ យ៉ាងតិចត្រូវមាន 1,500,000 កាក់ទើបដូរបាន!');
-                    return;
-                }
-
-                coins -= actualCoinsUsed;
-                rielMoney += earnedRiel;
-                saveCoinsToStorage();
-                exchangeInput.value = '';
-                showMessage(`✅ ប្តូរបាន ${earnedRiel.toLocaleString()} រៀល ជោគជ័យ!`);
-            } else {
-                showMessage('❌ កាក់ក្នុងកាបូបមិនគ្រប់គ្រាន់ទេ!');
-            }
-        }
-
-        function requestWithdrawMoney() {
-            let reqAmount = parseInt(withdrawAmountInput.value);
-            let reqAcc = withdrawAccInput.value.trim();
-
-            if (isNaN(reqAmount) || reqAmount <= 0) {
-                showMessage('❌ សូមបញ្ចូលចំនួនទឹកប្រាក់ចង់ដក!');
-                return;
-            }
-            if (reqAcc === '') {
-                showMessage('❌ សូមបញ្ចូលឈ្មោះធនាគារ និងលេខគណនី!');
-                return;
-            }
-
-            if (rielMoney >= reqAmount) {
-                rielMoney -= reqAmount;
-                saveCoinsToStorage();
-                withdrawAmountInput.value = '';
-                withdrawAccInput.value = '';
-                showMessage('✅ ស្នើសុំដកប្រាក់ជោគជ័យ! (រង់ចាំការទូទាត់)');
-            } else {
-                showMessage('❌ ប្រាក់រៀលក្នុងកាបូបមិនគ្រប់គ្រាន់ទេ!');
-            }
         }
 
         function openCharacterScreen() {
@@ -744,31 +566,6 @@
             else if (currentCharacter === '🥷') document.getElementById('char-ninja').classList.add('selected');
         }
 
-        function openVaultScreen() {
-            coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
-            rielMoney = parseInt(localStorage.getItem('saved_permanent_riel')) || 0;
-            saveCoinsToStorage();
-            startScreen.style.display = 'none';
-            vaultScreen.style.display = 'flex';
-        }
-
-        function closeVaultScreen() {
-            vaultScreen.style.display = 'none';
-            startScreen.style.display = 'flex';
-        }
-
-        function openExternalShop() {
-            coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
-            extShopCoins.innerText = coins;
-            vaultScreen.style.display = 'none';
-            externalShopScreen.style.display = 'flex';
-        }
-
-        function closeExternalShop() {
-            externalShopScreen.style.display = 'none';
-            vaultScreen.style.display = 'flex';
-        }
-
         function toggleEditName() {
             nameInputContainer.style.display = 'block';
             startNameInput.value = currentPlayerName;
@@ -784,57 +581,6 @@
                 showMessage('✅ ដូរឈ្មោះជោគជ័យ!');
             }
             nameInputContainer.style.display = 'none';
-        }
-
-        function loadLeaderboard() {
-            leaderboardList.innerHTML = 'កំពុងទាញទិន្នន័យ...';
-            if (db) {
-                db.ref('leaderboard').orderByChild('score').limitToLast(10).once('value', (snapshot) => {
-                    let lb = [];
-                    snapshot.forEach((childSnapshot) => {
-                        lb.push(childSnapshot.val());
-                    });
-                    lb.sort((a, b) => b.score - a.score);
-                    renderLeaderboardUI(lb);
-                }, (error) => {
-                    fallbackLocalLeaderboard();
-                });
-            } else {
-                fallbackLocalLeaderboard();
-            }
-        }
-
-        function fallbackLocalLeaderboard() {
-            let lb = JSON.parse(localStorage.getItem('real_player_leaderboard')) || [];
-            lb.sort((a, b) => b.score - a.score);
-            renderLeaderboardUI(lb);
-        }
-
-        function renderLeaderboardUI(lb) {
-            leaderboardList.innerHTML = '';
-            if (lb.length === 0) {
-                leaderboardList.innerHTML = '<div style="text-align:center; color:#aaa; padding: 15px;">គ្មានទិន្នន័យពិន្ទុនៅឡើយទេ</div>';
-                return;
-            }
-
-            lb.forEach((item, index) => {
-                let div = document.createElement('div');
-                div.classList.add('lb-item');
-                let medal = index === 0 ? '🥇 ' : index === 1 ? '🥈 ' : index === 2 ? '🥉 ' : `${index + 1}. `;
-                div.innerHTML = `<span>${medal}${item.name}</span> <span style="color:#ffd700;">${item.score} ពិន្ទុ</span>`;
-                leaderboardList.appendChild(div);
-            });
-        }
-
-        function openLeaderboard() {
-            loadLeaderboard();
-            startScreen.style.display = 'none';
-            leaderboardScreen.style.display = 'flex';
-        }
-
-        function closeLeaderboard() {
-            leaderboardScreen.style.display = 'none';
-            startScreen.style.display = 'flex';
         }
 
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1089,7 +835,6 @@
                                 
                                 let totalFinalScore = score + ((level - 1) * 100);
                                 finalScoreText.innerText = totalFinalScore;
-                                saveScoreToLeaderboard(currentPlayerName, totalFinalScore);
 
                                 gameOverScreen.style.display = 'flex';
                                 return;
@@ -1114,22 +859,6 @@
             requestAnimationFrame(gameLoop);
         }
 
-        function saveScoreToLeaderboard(name, totalScore) {
-            if (db) {
-                let newPostRef = db.ref('leaderboard').push();
-                newPostRef.set({
-                    name: name,
-                    score: totalScore
-                });
-            } else {
-                let lb = JSON.parse(localStorage.getItem('real_player_leaderboard')) || [];
-                lb.push({ name: name, score: totalScore });
-                lb.sort((a, b) => b.score - a.score);
-                lb = lb.slice(0, 10);
-                localStorage.setItem('real_player_leaderboard', JSON.stringify(lb));
-            }
-        }
-
         function restartGame() {
             location.reload();
         }
@@ -1142,9 +871,7 @@
             activeItems.forEach(item => item.element.remove());
             activeItems = [];
 
-            let totalFinalScore = score + ((level - 1) * 100);
-            saveScoreToLeaderboard(currentPlayerName, totalFinalScore);
-            showMessage('🚪 ចាកចេញ និងរក្សាទុកពិន្ទុជោគជ័យ!');
+            showMessage('🚪 ចាកចេញពីហ្គេម!');
             setTimeout(() => {
                 location.reload();
             }, 1000);
@@ -1187,42 +914,13 @@
                     } else {
                         inventory.life++;
                         updateInventoryUI();
-                        showMessage('❤️ ឈាមเต็ม 5 ហើយ! រក្សាទុកក្នុងកាបូប');
+                        showMessage('❤️ ឈាមពេញ 5 ហើយ! រក្សាទុកក្នុងកាបូប');
                     }
                 } else {
                     inventory[itemType]++;
                     updateInventoryUI();
                     showMessage('✅ ទិញបានជោគជ័យ!');
                 }
-            } else {
-                showMessage('❌ កាក់ក្នុងកាបូបមិនគ្រប់គ្រាន់ទេ!');
-            }
-        }
-
-        function buyItemExternal(itemType) {
-            coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
-            let prices = { life: 20, shield: 35, speed: 25, double: 50 };
-
-            if (coins >= prices[itemType]) {
-                coins -= prices[itemType];
-                saveCoinsToStorage();
-                
-                if (itemType === 'life') {
-                    if (lives < 5) {
-                        lives++;
-                        updateLivesUI();
-                        showMessage('❤️ បន្ថែមឈាមជោគជ័យ!');
-                    } else {
-                        inventory.life++;
-                        updateInventoryUI();
-                        showMessage('❤️ ឈាមเต็ม 5 ហើយ! រក្សាទុកក្នុងកាបូប');
-                    }
-                } else {
-                    inventory[itemType]++;
-                    updateInventoryUI();
-                    showMessage('✅ ទិញបានជោគជ័យ!');
-                }
-                extShopCoins.innerText = coins;
             } else {
                 showMessage('❌ កាក់ក្នុងកាបូបមិនគ្រប់គ្រាន់ទេ!');
             }
@@ -1297,4 +995,4 @@
     </script>
 
 </body>
-                        </html>
+                    </html>
