@@ -1,998 +1,956 @@
 <!DOCTYPE html>
 <html lang="km">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HongStoreAcc - ហ្គេមផ្សងព្រេង (ហ្វ្រី 60វគ្គ)</title>
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            -webkit-tap-highlight-color: transparent;
-            -webkit-touch-callout: none;
-            user-select: none;
-            -webkit-user-select: none;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ប្រណាំងចុចប៊ូតុងមូល — លេងប៉ះមនុស្សពិត (30s -> 0s)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: sans-serif;
+      background: #0f141f;
+      color: #f4f7ff;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .box {
+      width: 100%;
+      max-width: 440px;
+      background: #171f30;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px;
+      background: #101624;
+      border-radius: 12px;
+    }
+    .chip { font-size: 12px; font-weight: bold; color: #80d8ff; }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #2979ff; color: #fff; }
+    .btn-teal { background: #00bfa5; color: #081418; }
+    .btn-amber { background: #f9a825; color: #111; }
+    .btn-red { background: #e53935; color: #fff; }
+    .btn-dark { background: #2a3752; color: #fff; }
 
-        body {
-            font-family: 'Kantumruy Pro', sans-serif;
-            background: linear-gradient(135deg, #2c3e50, #27ae60);
-            color: white;
-            padding: 5px;
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            touch-action: manipulation;
-            transition: background 0.8s ease;
-        }
+    .field-label { display: block; font-size: 12px; color: #9ab0d6; margin-bottom: 5px; }
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #101624;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .id-box {
+      background: #101624;
+      border: 1px dashed rgba(105, 240, 174, 0.45);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .id-val { color: #69f0ae; font-family: monospace; font-weight: bold; font-size: 14px; }
+    .match-val { color: #ffd54f; font-family: monospace; font-weight: bold; font-size: 14px; }
 
-        .container {
-            max-width: 480px;
-            width: 100%;
-            text-align: center;
-            background: rgba(0, 0, 0, 0.88);
-            padding: 12px;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            margin-top: 2px;
-            position: relative;
-        }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .panel {
+      background: #101624;
+      border-radius: 12px;
+      padding: 11px;
+      margin: 8px 0 12px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .ok { color: #69f0ae; font-weight: bold; }
+    .wait { color: #ffd54f; font-weight: bold; }
 
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 5px;
-        }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .stat-card { background: #101624; border-radius: 10px; padding: 8px 6px; }
+    .center-timer {
+      background: #131c31;
+      border: 1px solid rgba(255, 138, 128, 0.35);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+    .stat-label { font-size: 11px; color: #9ab0d6; }
+    .stat-val { font-size: 16px; font-weight: bold; margin-top: 2px; }
+    .timer-val { font-size: 20px; font-weight: bold; color: #ff8a80; margin-top: 2px; }
+    .pts { color: #69f0ae; }
+    .opp { color: #ffd54f; }
 
-        h1 {
-            margin: 0;
-            font-size: 15px;
-            color: #ffd700;
-        }
+    .center-area { display: flex; justify-content: center; align-items: center; padding: 14px 0 10px; }
+    .big-round-btn {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      background: radial-gradient(circle at 35% 30%, #ff6b6b, #c62828);
+      color: #fff;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 10px 0 #7f0000, 0 14px 24px rgba(0, 0, 0, 0.45);
+      touch-action: manipulation;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+    }
+    .big-round-btn:active { transform: translateY(6px); box-shadow: 0 4px 0 #7f0000, 0 6px 12px rgba(0, 0, 0, 0.4); }
 
-        .header-controls {
-            display: flex;
-            gap: 4px;
-        }
+    .post-match-bar { margin-top: 12px; padding: 12px; border-radius: 12px; background: #101624; display: none; }
+    .result-txt { font-weight: bold; text-align: center; margin-bottom: 10px; font-size: 14px; }
+    .end-two-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-        .top-action-btn {
-            background: #e74c3c;
-            color: white;
-            border: none;
-            padding: 5px 8px;
-            border-radius: 15px;
-            font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
-            font-family: 'Kantumruy Pro', sans-serif;
-            outline: none;
-        }
-        #music-toggle-btn.playing {
-            background: #27ae60;
-        }
-        #ingame-exit-btn {
-            background: #c0392b;
-            display: none; 
-        }
-
-        .info-board {
-            display: flex;
-            justify-content: space-around;
-            font-size: 12px;
-            margin-bottom: 8px;
-            font-weight: bold;
-        }
-        .lives { color: #ff416c; }
-        .level-text { color: #00c6ff; }
-        .coins-text { color: #f1c40f; }
-
-        #game-area {
-            width: 100%;
-            height: 380px;
-            background: #111;
-            border-radius: 12px;
-            position: relative;
-            overflow: hidden;
-            margin-bottom: 10px;
-            box-shadow: inset 0 4px 15px rgba(0,0,0,0.7);
-            cursor: pointer;
-            outline: none;
-            transition: background 0.8s ease;
-        }
-
-        .overlay-screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.94);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 20;
-            border-radius: 12px;
-            padding: 10px;
-            box-sizing: border-box;
-            overflow-y: auto;
-        }
-        .overlay-screen h2 {
-            color: #ffd700;
-            margin-bottom: 4px;
-            font-size: 18px;
-        }
-        .overlay-screen p {
-            color: #ddd;
-            font-size: 11px;
-            margin-bottom: 4px;
-        }
-        
-        .main-btn {
-            padding: 8px 16px;
-            background: #25d366;
-            color: white;
-            border: none;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
-            font-family: 'Kantumruy Pro', sans-serif;
-            outline: none;
-            margin-top: 4px;
-            text-decoration: none;
-            display: inline-block;
-        }
-        .main-btn:active { transform: scale(0.95); }
-
-        .secondary-btn {
-            background: #34495e;
-            border: 1.5px solid #f1c40f;
-            color: white;
-        }
-
-        .fb-btn {
-            background: #1877f2;
-            border: 1.5px solid #ffd700;
-            color: white;
-            box-shadow: 0 4px 15px rgba(24, 119, 242, 0.4);
-        }
-
-        .edit-name-btn {
-            background: #e67e22;
-            border: 1.5px solid #f1c40f;
-            color: white;
-            padding: 5px 12px;
-            border-radius: 15px;
-            font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
-            font-family: 'Kantumruy Pro', sans-serif;
-            margin-top: 5px;
-        }
-
-        #character-screen { display: none; }
-        #shop-screen { display: none; }
-        #gameover-screen { display: none; }
-
-        .player-name-input {
-            padding: 6px 10px;
-            border-radius: 8px;
-            border: 1px solid #ffd700;
-            background: #222;
-            color: white;
-            font-family: 'Kantumruy Pro', sans-serif;
-            font-size: 11px;
-            margin-bottom: 5px;
-            width: 85%;
-            text-align: center;
-            outline: none;
-        }
-
-        .shop-items {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 5px;
-            width: 100%;
-            margin-bottom: 6px;
-        }
-        .shop-card {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid #555;
-            border-radius: 8px;
-            padding: 5px;
-            text-align: center;
-            font-size: 11px;
-        }
-        .shop-card button {
-            margin-top: 3px;
-            padding: 3px 8px;
-            background: #e67e22;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-family: 'Kantumruy Pro', sans-serif;
-            font-weight: bold;
-            font-size: 10px;
-            outline: none;
-        }
-
-        .char-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            width: 95%;
-            margin-bottom: 8px;
-        }
-        .char-card {
-            background: rgba(255, 255, 255, 0.1);
-            border: 2px solid #555;
-            border-radius: 10px;
-            padding: 8px;
-            text-align: center;
-            cursor: pointer;
-            font-size: 11px;
-        }
-        .char-card.selected {
-            border-color: #27ae60;
-            background: rgba(39, 174, 96, 0.2);
-        }
-        .char-emoji {
-            font-size: 28px;
-            margin-bottom: 2px;
-        }
-
-        .inventory-bar {
-            display: flex;
-            justify-content: space-between;
-            gap: 6px;
-        }
-        .inv-btn {
-            flex: 1;
-            background: #34495e;
-            border: 1.5px solid #f1c40f;
-            color: white;
-            padding: 8px 4px;
-            border-radius: 10px;
-            font-size: 11px;
-            cursor: pointer;
-            font-family: 'Kantumruy Pro', sans-serif;
-            font-weight: bold;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            outline: none;
-        }
-        .inv-btn:active { transform: scale(0.95); }
-        .inv-count {
-            background: #e74c3c;
-            padding: 0 5px;
-            border-radius: 50%;
-            font-size: 10px;
-            margin-top: 2px;
-        }
-
-        #player {
-            width: 45px;
-            height: 45px;
-            position: absolute;
-            bottom: 15px;
-            left: calc(50% - 22px);
-            font-size: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 5;
-            pointer-events: none;
-            transition: transform 0.1s;
-        }
-
-        .item {
-            position: absolute;
-            font-size: 32px;
-            width: 35px;
-            height: 35px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-        }
-
-        .explosion {
-            position: absolute;
-            font-size: 45px;
-            z-index: 15;
-            pointer-events: none;
-            animation: explodeAnim 0.4s ease-out forwards;
-        }
-        @keyframes explodeAnim {
-            0% { transform: scale(0.5); opacity: 1; }
-            50% { transform: scale(1.6); opacity: 0.8; }
-            100% { transform: scale(2.2); opacity: 0; }
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 8px;
-            font-size: 10px;
-            color: #eee;
-            opacity: 0.7;
-        }
-
-        #notification {
-            position: absolute;
-            top: 45px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.9);
-            color: #ffd700;
-            padding: 6px 15px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            z-index: 30;
-            display: none;
-            border: 1px solid #ffd700;
-            pointer-events: none;
-        }
-    </style>
+    .boards-grid { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; max-width: 440px; }
+    .board-card {
+      background: #171f30;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .board-title { margin: 0 0 8px; font-size: 14px; font-weight: bold; }
+    .title-pts { color: #69f0ae; }
+    .title-win { color: #64b5f6; }
+    .title-lose { color: #ff8a80; }
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 13px;
+    }
+    .lb-row:last-child { border-bottom: none; }
+    .msg { font-size: 12px; color: #69f0ae; min-height: 16px; margin-bottom: 8px; }
+    .err { font-size: 12px; color: #ff8a80; min-height: 16px; margin-bottom: 8px; }
+  </style>
 </head>
 <body>
+  <!-- ១. ផ្ទាំងដំបូង៖ ឈ្មោះ + កូដដើម្បីចូល / មានតែប៊ូតុង «បង្កើតថ្មី» មួយ -->
+  <div class="box" id="authScreen">
+    <h3 style="margin: 0 0 10px;">ចូលប្រើ Account</h3>
 
-    <div class="container">
-        <div id="notification">សារជូនដំណឹង</div>
-        
-        <div class="header-top">
-            <h1>⚔️ ហ្គេមផ្សងព្រេង (ហ្វ្រី 60វគ្គ) 🛡️</h1>
-            <div class="header-controls">
-                <button id="ingame-exit-btn" class="top-action-btn" onclick="exitGameDuringPlay()">🚪 ចេញ</button>
-                <button id="music-toggle-btn" class="top-action-btn" onclick="toggleMusic()">🔇 បិទភ្លេង</button>
-            </div>
-        </div>
+    <label class="field-label" for="loginNameInput">ឈ្មោះ</label>
+    <input type="text" class="text-input" id="loginNameInput" placeholder="បញ្ចូលឈ្មោះ..." maxlength="24" />
 
-        <div class="info-board">
-            <div class="level-text">វគ្គ: <span id="level-display">1</span>/60</div>
-            <div>ពិន្ទុ: <span id="score-display">0</span>/<span id="target-display">100</span></div>
-            <div class="coins-text">កាក់: 🪙<span id="coins-display">0</span></div>
-            <div class="lives">ឈាម: <span id="lives-display">❤️❤️❤️❤️❤️</span></div>
-        </div>
+    <label class="field-label" for="loginCodeInput">កូដសម្ងាត់</label>
+    <input type="password" class="text-input" id="loginCodeInput" placeholder="បញ្ចូលកូដសម្ងាត់..." maxlength="24" />
 
-        <div id="game-area">
-            <!-- Start Screen -->
-            <div id="start-screen" class="overlay-screen">
-                <h2>🎮 ចូលលេងដោយសេរី (60 វគ្គ)</h2>
-                <p>ឈ្មោះអ្នកលេង:</p>
-                <div id="current-name-label" style="font-size: 15px; color: #ffd700; font-weight: bold; margin-bottom: 4px; background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 8px; border: 1px solid #ffd700;">លេខ១</div>
-
-                <div id="name-input-container" style="display:none; width:100%; margin-top: 4px;">
-                    <input type="text" id="start-name-input" class="player-name-input" placeholder="សរសេរឈ្មោះថ្មី..." maxlength="15">
-                    <br>
-                    <button class="edit-name-btn" onclick="saveNewName()">✅ រក្សាទុក</button>
-                </div>
-
-                <div id="start-buttons-container" style="margin-top: 4px;">
-                    <button class="main-btn" id="start-btn">▶ ចាប់ផ្តើមលេង</button>
-                    <br>
-                    <button class="main-btn secondary-btn" onclick="openCharacterScreen()">🧙‍♂️ ដូរតួអង្គលេង</button>
-                    <br>
-                    <a href="https://www.facebook.com/meng.hong.374594?mibextid=ZbWKwL" target="_blank" class="main-btn fb-btn" style="padding: 6px 14px; font-size: 11px; margin-top: 4px;">🌐 ទំនាក់ទំនង Facebook ផ្ទាល់ខ្លួន</a>
-                    <br>
-                    <button class="edit-name-btn" onclick="toggleEditName()">✍️ ដូរឈ្មោះ</button>
-                </div>
-            </div>
-
-            <!-- Character Selection Screen -->
-            <div id="character-screen" class="overlay-screen">
-                <h2>🧙‍♂️ ជ្រើសរើសតួអង្គរបស់អ្នក</h2>
-                <p>ជ្រើសរើសរូបតួអង្គដែលអ្នកពេញចិត្ត:</p>
-                <div class="char-grid">
-                    <div class="char-card" id="char-wizard" onclick="selectCharacter('🧙‍♂️', 'char-wizard')">
-                        <div class="char-emoji">🧙‍♂️</div>
-                        <div>មេធ្មប់</div>
-                    </div>
-                    <div class="char-card" id="char-hero" onclick="selectCharacter('🦸‍♂️', 'char-hero')">
-                        <div class="char-emoji">🦸‍♂️</div>
-                        <div>វីរបុរស</div>
-                    </div>
-                    <div class="char-card" id="char-robot" onclick="selectCharacter('🤖', 'char-robot')">
-                        <div class="char-emoji">🤖</div>
-                        <div>មនុស្សយន្ត</div>
-                    </div>
-                    <div class="char-card" id="char-cat" onclick="selectCharacter('🐱', 'char-cat')">
-                        <div class="char-emoji">🐱</div>
-                        <div>ឆ្មាឃ្យូត</div>
-                    </div>
-                    <div class="char-card" id="char-ninja" onclick="selectCharacter('🥷', 'char-ninja')">
-                        <div class="char-emoji">🥷</div>
-                        <div>នីចា</div>
-                    </div>
-                </div>
-                <button class="main-btn secondary-btn" onclick="closeCharacterScreen()">⬅️ រក្សាទុក និងត្រឡប់</button>
-            </div>
-
-            <!-- Game Over Screen -->
-            <div id="gameover-screen" class="overlay-screen">
-                <h2 style="color: #ff416c;">❌ Game Over!</h2>
-                <p>ពិន្ុសរុបរបស់អ្នក: <span id="final-score" style="color: #ffd700; font-weight: bold;">0</span></p>
-                <button class="main-btn" onclick="restartGame()">🔄 លេងម្តងទៀត</button>
-            </div>
-
-            <!-- Shop Screen -->
-            <div id="shop-screen" class="overlay-screen">
-                <h2>🛍️ ហាងលក់ឧបករណ៍ (ឆ្លងវគ្គ)</h2>
-                <p>កាក់សន្សំរបស់អ្នក: 🪙 <span id="shop-coins">0</span></p>
-                <div class="shop-items">
-                    <div class="shop-card">
-                        <div>❤️ បន្ថែមឈាម</div>
-                        <div>(🪙20)</div>
-                        <button onclick="buyItem('life')">ទិញ</button>
-                    </div>
-                    <div class="shop-card">
-                        <div>🛡️ ការពារ</div>
-                        <div>(🪙35)</div>
-                        <button onclick="buyItem('shield')">ទិញ</button>
-                    </div>
-                    <div class="shop-card">
-                        <div>⚡ រត់លឿន</div>
-                        <div>(🪙25)</div>
-                        <button onclick="buyItem('speed')">ទិញ</button>
-                    </div>
-                    <div class="shop-card">
-                        <div>⭐ ពិន្ទុ x2</div>
-                        <div>(🪙50)</div>
-                        <button onclick="buyItem('double')">ទិញ</button>
-                    </div>
-                </div>
-
-                <div style="width: 90%;">
-                    <button class="main-btn" onclick="nextLevelStart()">➡️ ចូលវគ្គបន្ទាប់ (រក្សាកាក់)</button>
-                </div>
-            </div>
-
-            <div id="player">🧙‍♂️</div>
-        </div>
-
-        <div class="inventory-bar">
-            <button class="inv-btn" onclick="useItem('life')">❤️ ឈាម <span class="inv-count" id="count-life">0</span></button>
-            <button class="inv-btn" onclick="useItem('shield')">🛡️ ការពារ <span class="inv-count" id="count-shield">0</span></button>
-            <button class="inv-btn" onclick="useItem('speed')">⚡ លឿន <span class="inv-count" id="count-speed">0</span></button>
-            <button class="inv-btn" onclick="useItem('double')">⭐ x2 <span class="inv-count" id="count-double">0</span></button>
-        </div>
+    <div class="btn-row" style="margin-bottom: 8px;">
+      <button type="button" class="btn-primary" style="flex: 1;" id="enterWithCodeBtn">ចូលប្រើ</button>
+      <button type="button" class="btn-amber" id="openNewCodeCreatorBtn">បង្កើតថ្មី</button>
     </div>
 
-    <div class="footer">
-        &copy; 2026 HongStoreAcc. All rights reserved.
+    <!-- កន្លែងកែ/បង្កើតកូដថ្មី ទើបបើកពេលចុចប៊ូតុង «បង្កើតថ្មី» -->
+    <div id="newCodeCreatorBox" style="display: none; background: #101624; padding: 10px; border-radius: 10px; margin-bottom: 10px;">
+      <label class="field-label" for="createFreshNameInput">ឈ្មោះ</label>
+      <input type="text" class="text-input" id="createFreshNameInput" placeholder="បញ្ចូលឈ្មោះ..." maxlength="24" />
+
+      <label class="field-label" for="createFreshCodeInput">កែ / បង្កើតកូដសម្ងាត់ថ្មី</label>
+      <input type="password" class="text-input" id="createFreshCodeInput" placeholder="បញ្ចូលកូដសម្ងាត់ថ្មី..." maxlength="24" />
+
+      <button type="button" class="btn-teal" style="width: 100%;" id="submitFreshCodeBtn">
+        រក្សាទុកកូដថ្មី & ចូលទៅ Lobby
+      </button>
     </div>
 
-    <script>
-        const player = document.getElementById('player');
-        const gameArea = document.getElementById('game-area');
-        const scoreDisplay = document.getElementById('score-display');
-        const targetDisplay = document.getElementById('target-display');
-        const levelDisplay = document.getElementById('level-display');
-        const livesDisplay = document.getElementById('lives-display');
-        const coinsDisplay = document.getElementById('coins-display');
-        const startScreen = document.getElementById('start-screen');
-        const characterScreen = document.getElementById('character-screen');
-        const shopScreen = document.getElementById('shop-screen');
-        const gameOverScreen = document.getElementById('gameover-screen');
-        const shopCoins = document.getElementById('shop-coins');
-        const startBtn = document.getElementById('start-btn');
-        const notification = document.getElementById('notification');
-        const musicToggleBtn = document.getElementById('music-toggle-btn');
-        const ingameExitBtn = document.getElementById('ingame-exit-btn');
-        const finalScoreText = document.getElementById('final-score');
-        const startNameInput = document.getElementById('start-name-input');
-        const currentNameLabel = document.getElementById('current-name-label');
-        const nameInputContainer = document.getElementById('name-input-container');
+    <div class="msg" id="authMsg"></div>
+    <div class="err" id="authErr"></div>
+  </div>
 
-        let score = 0;
-        let level = 1;
-        let lives = 5;
-        
-        let coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
-        coinsDisplay.innerText = coins;
+  <!-- ២. ផ្ទាំង Lobby -->
+  <div class="box" id="lobbyHubScreen" style="display: none;">
+    <div class="top-bar">
+      <div class="chip" id="hubUserChip">អ្នកលេង (ID-000000)</div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="hubProfileBtn">Profile</button>
+        <button type="button" class="btn-amber" id="hubPeerProfileBtn">Profile គូប្រកួត</button>
+        <button type="button" class="btn-dark" id="hubSwitchAccBtn">ចាកចេញ/ប្តូរកូដ</button>
+      </div>
+    </div>
 
-        let targetScore = 100;
-        let playerX = gameArea.offsetWidth / 2 - 22;
-        let hasShield = false;
-        let doubleScoreActive = false;
-        let currentPlayerName = localStorage.getItem('saved_player_name') || "លេខ១";
-        let currentCharacter = localStorage.getItem('saved_player_char') || "🧙‍♂️";
+    <h3 style="margin: 0 0 8px;">Lobby ប្រណាំងចុចប៊ូតុងមូល</h3>
+    <div class="panel" id="hubStatusInfo"></div>
 
-        currentNameLabel.innerText = currentPlayerName;
-        player.innerText = currentCharacter;
+    <div class="mode-grid">
+      <button type="button" class="btn-primary" id="hubFindPlayerBtn">ស្វែងរកអ្នកលេង</button>
+      <button type="button" class="btn-teal" id="hubPlayFriendBtn">លេងជាមួយមិត្ត</button>
+    </div>
+  </div>
 
-        let inventory = { life: 0, shield: 0, speed: 0, double: 0 };
-        let isGameStarted = false;
-        let isGameOver = false;
-        
-        let activeItems = [];
-        let spawnTimer = 0;
+  <!-- ៣. ផ្ទាំងបន្ទប់លេងប៉ះមនុស្សពិត -->
+  <div class="box" id="matchRoomScreen" style="display: none;">
+    <h3 style="margin: 0 0 8px;" id="matchRoomTitle">បន្ទប់លេងប៉ះមនុស្សពិត</h3>
 
-        const themes = [
-            { bodyBg: 'linear-gradient(135deg, #2c3e50, #27ae60)', gameBg: '#111' },     
-            { bodyBg: 'linear-gradient(135deg, #8e44ad, #3498db)', gameBg: '#1a102f' },     
-            { bodyBg: 'linear-gradient(135deg, #d35400, #c0392b)', gameBg: '#2f1010' },     
-            { bodyBg: 'linear-gradient(135deg, #16a085, #f39c12)', gameBg: '#0e2321' },     
-            { bodyBg: 'linear-gradient(135deg, #2980b9, #2c3e50)', gameBg: '#0c1b2a' },     
-            { bodyBg: 'linear-gradient(135deg, #6c5ce7, #a29bfe)', gameBg: '#1b143f' },     
-            { bodyBg: 'linear-gradient(135deg, #e84393, #fdcb6e)', gameBg: '#2d132c' },     
-            { bodyBg: 'linear-gradient(135deg, #00b894, #00cec9)', gameBg: '#0b2e25' }      
-        ];
+    <div class="id-box">
+      <span>កូដសាក់ (Match Code)៖</span>
+      <span class="match-val" id="roomCodeTxt">MATCH-000000</span>
+    </div>
 
-        function updateThemeForLevel() {
-            let themeIndex = (level - 1) % themes.length;
-            document.body.style.background = themes[themeIndex].bodyBg;
-            gameArea.style.background = themes[themeIndex].gameBg;
+    <div id="friendRoomControls">
+      <label class="field-label" for="roomCodeInput">បញ្ចូលកូដសាក់ ដើម្បីចូលជាមួយមិត្ត</label>
+      <input type="text" class="text-input" id="roomCodeInput" placeholder="MATCH-XXXXXX" maxlength="20" />
+      <div class="btn-row" style="margin-bottom: 10px;">
+        <button type="button" class="btn-dark" style="flex: 1;" id="newMatchCodeBtn">បង្កើតកូដសាក់ថ្មី</button>
+        <button type="button" class="btn-primary" style="flex: 1;" id="joinByMatchCodeBtn">ចូលតាមកូដសាក់</button>
+      </div>
+    </div>
+
+    <div class="panel" id="roomConsentPanel"></div>
+
+    <div class="btn-row" style="margin-bottom: 10px;">
+      <button type="button" class="btn-primary" style="flex: 1;" id="agreeMeBtn">ខ្ញុំយល់ព្រម</button>
+    </div>
+
+    <button type="button" class="btn-teal" style="width: 100%; margin-bottom: 8px;" id="launchMatchBtn" disabled>
+      ចាប់ផ្តើមប្រកួត (ត្រូវព្រមទាំងពីរ)
+    </button>
+    <button type="button" class="btn-dark" style="width: 100%;" id="backToHubBtn">ត្រឡប់ទៅ Lobby</button>
+  </div>
+
+  <!-- ៤. Profile ខ្លួនឯង (ឃើញតែឈ្មោះ និង ID; កែបានតែឈ្មោះ) -->
+  <div class="box" id="myProfScreen" style="display: none;">
+    <h3 style="margin: 0 0 10px;">Profile របស់ខ្ញុំ</h3>
+    <div class="panel">
+      <div><strong>ឈ្មោះ៖</strong> <span id="profDisplayName"></span></div>
+      <div><strong>ID៖</strong> <span class="id-val" id="profDisplayId"></span></div>
+    </div>
+    <label class="field-label" for="profEditNameInput">កែបានតែឈ្មោះ</label>
+    <input type="text" class="text-input" id="profEditNameInput" maxlength="24" />
+    <div class="msg" id="profSavedMsg"></div>
+    <div class="btn-row">
+      <button type="button" class="btn-primary" id="profSaveNameBtn">រក្សាទុកឈ្មោះ</button>
+      <button type="button" class="btn-dark" id="profBackLobbyBtn">ត្រឡប់ទៅ Lobby</button>
+    </div>
+  </div>
+
+  <!-- ៥. Profile អ្នកលេងជាមួយ (មេដៃ ១ដង/ថ្ងៃ ពិន្ទុ ឈ្នះ ចាញ់) -->
+  <div class="box" id="peerProfScreen" style="display: none;">
+    <h3 style="margin: 0 0 10px;">Profile អ្នកលេងជាមួយ</h3>
+    <div class="panel" id="peerProfCard"></div>
+    <div class="msg" id="peerMedalStatus"></div>
+    <div class="btn-row">
+      <button type="button" class="btn-amber" style="flex: 1;" id="sendDailyMedalBtn">ឱ្យមេដៃ (១ ដង/ថ្ងៃ)</button>
+      <button type="button" class="btn-dark" id="peerProfBackBtn">ត្រឡប់ទៅ Lobby</button>
+    </div>
+  </div>
+
+  <!-- ៦. ផ្ទាំងប្រកួត 30.0s -> 0.0s -->
+  <div class="box" id="liveGameScreen" style="display: none;">
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label" id="gMyLabel">ពិន្ទុខ្ញុំ</div>
+        <div class="stat-val pts" id="gMyScore">0</div>
+      </div>
+
+      <div class="center-timer">
+        <div class="stat-label">ម៉ោងរាប់ថយក្រោយ</div>
+        <div class="timer-val"><span id="gTimer">30.0</span>s</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label" id="gPeerLabel">ពិន្ទុគូប្រកួត</div>
+        <div class="stat-val opp" id="gPeerScore">0</div>
+      </div>
+    </div>
+
+    <div class="center-area">
+      <button type="button" class="big-round-btn" id="gTapBtn">
+        <span>ចុចបូកពិន្ទុ!</span>
+        <span class="btn-sub">លេងប៉ះមនុស្សពិត</span>
+      </button>
+    </div>
+
+    <div class="post-match-bar" id="gEndBar">
+      <div class="result-txt" id="gEndResult"></div>
+      <div class="end-two-btns">
+        <button type="button" class="btn-red" id="gExitBtn">ចាកចេញ</button>
+        <button type="button" class="btn-teal" id="gContinueBtn">លេងបន្តទៀត</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ៧. តារាងចំណាត់ថ្នាក់បែកជា ៣ -->
+  <div class="boards-grid">
+    <div class="board-card">
+      <h4 class="board-title title-pts">១. តារាងពិន្ទុសរុប (Points)</h4>
+      <div id="lbPoints"></div>
+    </div>
+    <div class="board-card">
+      <h4 class="board-title title-win">២. តារាងឈ្នះ (Wins)</h4>
+      <div id="lbWins"></div>
+    </div>
+    <div class="board-card">
+      <h4 class="board-title title-lose">៣. តារាងចាញ់ (Losses)</h4>
+      <div id="lbLosses"></div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA0sZW6yT0tBKe1MKeBrLNCKE_LDJIBSb8",
+      authDomain: "hn-website-1546d.firebaseapp.com",
+      databaseURL: "https://hn-website-1546d-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "hn-website-1546d",
+      storageBucket: "hn-website-1546d.firebasestorage.app",
+      messagingSenderId: "996265961651",
+      appId: "1:996265961651:web:85cb8e85a1cd0d5ca468c6",
+      measurementId: "G-74MYW26DLF"
+    };
+
+    const hasFirebase =
+      FIREBASE_CONFIG.apiKey &&
+      !FIREBASE_CONFIG.apiKey.startsWith("YOUR_") &&
+      FIREBASE_CONFIG.databaseURL &&
+      !FIREBASE_CONFIG.databaseURL.includes("YOUR_PROJECT");
+
+    let db = null;
+    if (hasFirebase && window.firebase) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.database();
+    }
+
+    const DURATION_SEC = 30.0;
+    const PTS_PER_CLICK = 2;
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function makeId() {
+      return `ID-${Math.floor(100000 + Math.random() * 900000)}`;
+    }
+
+    function makeMatchCode() {
+      return `MATCH-${Math.floor(100000 + Math.random() * 900000)}`;
+    }
+
+    function digestCode(raw) {
+      let hash = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        hash ^= raw.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return "k_" + (hash >>> 0).toString(16);
+    }
+
+    let session = JSON.parse(localStorage.getItem("race_user_session_v3") || "null") || {
+      id: makeId(),
+      name: "",
+      loggedIn: false
+    };
+
+    let cloudState = {
+      accounts: {},
+      stats: {},
+      medals: {}
+    };
+
+    function persistSession() {
+      localStorage.setItem("race_user_session_v3", JSON.stringify(session));
+    }
+
+    function syncCloud() {
+      if (!db) return;
+      db.ref("raceMultiplayerData").set(cloudState);
+    }
+
+    if (db) {
+      db.ref("raceMultiplayerData").on("value", (snap) => {
+        const data = snap.val();
+        if (data) {
+          cloudState = {
+            accounts: data.accounts || {},
+            stats: data.stats || {},
+            medals: data.medals || {}
+          };
+          renderLeaderboards();
+        }
+      });
+    }
+
+    function ensureStatRecord(id, name) {
+      if (!cloudState.stats[id]) {
+        cloudState.stats[id] = { name: name || id, points: 0, wins: 0, losses: 0, medals: 0 };
+      } else if (name) {
+        cloudState.stats[id].name = name;
+      }
+    }
+
+    const authScreen = document.getElementById("authScreen");
+    const lobbyHubScreen = document.getElementById("lobbyHubScreen");
+    const matchRoomScreen = document.getElementById("matchRoomScreen");
+    const myProfScreen = document.getElementById("myProfScreen");
+    const peerProfScreen = document.getElementById("peerProfScreen");
+    const liveGameScreen = document.getElementById("liveGameScreen");
+
+    function openScreen(target) {
+      [authScreen, lobbyHubScreen, matchRoomScreen, myProfScreen, peerProfScreen, liveGameScreen].forEach((el) => {
+        el.style.display = el === target ? "block" : "none";
+      });
+    }
+
+    const loginNameInput = document.getElementById("loginNameInput");
+    const loginCodeInput = document.getElementById("loginCodeInput");
+    const enterWithCodeBtn = document.getElementById("enterWithCodeBtn");
+    const openNewCodeCreatorBtn = document.getElementById("openNewCodeCreatorBtn");
+    const newCodeCreatorBox = document.getElementById("newCodeCreatorBox");
+    const createFreshNameInput = document.getElementById("createFreshNameInput");
+    const createFreshCodeInput = document.getElementById("createFreshCodeInput");
+    const submitFreshCodeBtn = document.getElementById("submitFreshCodeBtn");
+    const authMsg = document.getElementById("authMsg");
+    const authErr = document.getElementById("authErr");
+
+    const hubUserChip = document.getElementById("hubUserChip");
+    const hubProfileBtn = document.getElementById("hubProfileBtn");
+    const hubPeerProfileBtn = document.getElementById("hubPeerProfileBtn");
+    const hubSwitchAccBtn = document.getElementById("hubSwitchAccBtn");
+    const hubStatusInfo = document.getElementById("hubStatusInfo");
+    const hubFindPlayerBtn = document.getElementById("hubFindPlayerBtn");
+    const hubPlayFriendBtn = document.getElementById("hubPlayFriendBtn");
+
+    const matchRoomTitle = document.getElementById("matchRoomTitle");
+    const roomCodeTxt = document.getElementById("roomCodeTxt");
+    const friendRoomControls = document.getElementById("friendRoomControls");
+    const roomCodeInput = document.getElementById("roomCodeInput");
+    const newMatchCodeBtn = document.getElementById("newMatchCodeBtn");
+    const joinByMatchCodeBtn = document.getElementById("joinByMatchCodeBtn");
+    const roomConsentPanel = document.getElementById("roomConsentPanel");
+    const agreeMeBtn = document.getElementById("agreeMeBtn");
+    const launchMatchBtn = document.getElementById("launchMatchBtn");
+    const backToHubBtn = document.getElementById("backToHubBtn");
+
+    const profDisplayName = document.getElementById("profDisplayName");
+    const profDisplayId = document.getElementById("profDisplayId");
+    const profEditNameInput = document.getElementById("profEditNameInput");
+    const profSaveNameBtn = document.getElementById("profSaveNameBtn");
+    const profBackLobbyBtn = document.getElementById("profBackLobbyBtn");
+    const profSavedMsg = document.getElementById("profSavedMsg");
+
+    const peerProfCard = document.getElementById("peerProfCard");
+    const peerMedalStatus = document.getElementById("peerMedalStatus");
+    const sendDailyMedalBtn = document.getElementById("sendDailyMedalBtn");
+    const peerProfBackBtn = document.getElementById("peerProfBackBtn");
+
+    const gMyLabel = document.getElementById("gMyLabel");
+    const gPeerLabel = document.getElementById("gPeerLabel");
+    const gMyScoreEl = document.getElementById("gMyScore");
+    const gPeerScoreEl = document.getElementById("gPeerScore");
+    const gTimerEl = document.getElementById("gTimer");
+    const gTapBtn = document.getElementById("gTapBtn");
+    const gEndBar = document.getElementById("gEndBar");
+    const gEndResult = document.getElementById("gEndResult");
+    const gExitBtn = document.getElementById("gExitBtn");
+    const gContinueBtn = document.getElementById("gContinueBtn");
+
+    const lbPoints = document.getElementById("lbPoints");
+    const lbWins = document.getElementById("lbWins");
+    const lbLosses = document.getElementById("lbLosses");
+
+    let roomCode = makeMatchCode();
+    let isRematchLobby = false;
+    let peerInfo = { id: "", name: "" };
+    let meAgreed = false;
+    let peerAgreed = false;
+
+    let myPts = 0;
+    let peerPts = 0;
+    let remainSec = DURATION_SEC;
+    let inMatch = false;
+    let matchOver = false;
+    let lastFrameTime = performance.now();
+    let activeRoomRef = null;
+
+    function refreshHub() {
+      hubUserChip.textContent = `${session.name} (${session.id})`;
+      hubStatusInfo.innerHTML = `
+        <div><strong>អ្នកលេង៖</strong> ${session.name}</div>
+        <div><strong>ID៖</strong> <span class="id-val">${session.id}</span></div>
+        <div><strong>របៀប៖</strong> លេងប៉ះមនុស្សពិត (30.0s -> 0.0s)</div>
+      `;
+      renderLeaderboards();
+    }
+
+    function renderLeaderboards() {
+      const rows = Object.entries(cloudState.stats).map(([id, item]) => ({ id, ...item }));
+
+      lbPoints.innerHTML = [...rows]
+        .sort((a, b) => (b.points || 0) - (a.points || 0))
+        .map((r, i) => `<div class="lb-row"><span>#${i + 1} ${r.name} (${r.id})</span><strong>${(r.points || 0).toLocaleString()} ពិន្ទុ</strong></div>`)
+        .join("") || `<div style="font-size:12px;color:#9ab0d6;">មិនទាន់មានទិន្នន័យ</div>`;
+
+      lbWins.innerHTML = [...rows]
+        .sort((a, b) => (b.wins || 0) - (a.wins || 0))
+        .map((r, i) => `<div class="lb-row"><span>#${i + 1} ${r.name} (${r.id})</span><strong>${r.wins || 0} ដងឈ្នះ</strong></div>`)
+        .join("") || `<div style="font-size:12px;color:#9ab0d6;">មិនទាន់មានទិន្នន័យ</div>`;
+
+      lbLosses.innerHTML = [...rows]
+        .sort((a, b) => (b.losses || 0) - (a.losses || 0))
+        .map((r, i) => `<div class="lb-row"><span>#${i + 1} ${r.name} (${r.id})</span><strong>${r.losses || 0} ដងចាញ់</strong></div>`)
+        .join("") || `<div style="font-size:12px;color:#9ab0d6;">មិនទាន់មានទិន្នន័យ</div>`;
+    }
+
+    enterWithCodeBtn.addEventListener("click", () => {
+      authErr.textContent = "";
+      authMsg.textContent = "";
+
+      if (!hasFirebase) {
+        authErr.textContent = "មិនទាន់ភ្ជាប់ Firebase Database";
+        return;
+      }
+
+      const nameVal = loginNameInput.value.trim();
+      const codeVal = loginCodeInput.value;
+      if (!nameVal || !codeVal) {
+        authErr.textContent = "សូមបញ្ចូលឈ្មោះ និងកូដសម្ងាត់";
+        return;
+      }
+
+      const matchEntry = Object.entries(cloudState.accounts).find(
+        ([, acc]) => acc.name.toLowerCase() === nameVal.toLowerCase()
+      );
+
+      if (!matchEntry) {
+        authErr.textContent = "រកមិនឃើញ Account នេះទេ — ចុច «បង្កើតថ្មី» ដើម្បីបង្កើតថ្មី";
+        return;
+      }
+
+      const [accId, accObj] = matchEntry;
+      if (accObj.codeHash !== digestCode(codeVal)) {
+        authErr.textContent = "កូដសម្ងាត់មិនត្រឹមត្រូវទេ — ចុច «បង្កើតថ្មី» ដើម្បីកែ/បង្កើតកូដថ្មី";
+        return;
+      }
+
+      session = { id: accId, name: accObj.name, loggedIn: true };
+      ensureStatRecord(accId, accObj.name);
+      persistSession();
+      syncCloud();
+      refreshHub();
+      openScreen(lobbyHubScreen);
+    });
+
+    openNewCodeCreatorBtn.addEventListener("click", () => {
+      authErr.textContent = "";
+      authMsg.textContent = "";
+      createFreshNameInput.value = loginNameInput.value.trim();
+      newCodeCreatorBox.style.display = newCodeCreatorBox.style.display === "none" ? "block" : "none";
+    });
+
+    submitFreshCodeBtn.addEventListener("click", () => {
+      authErr.textContent = "";
+      authMsg.textContent = "";
+
+      if (!hasFirebase) {
+        authErr.textContent = "មិនទាន់ភ្ជាប់ Firebase Database";
+        return;
+      }
+
+      const freshName = createFreshNameInput.value.trim();
+      const freshCode = createFreshCodeInput.value;
+      if (!freshName || !freshCode) {
+        authErr.textContent = "សូមបញ្ចូលឈ្មោះ និងកូដសម្ងាត់ថ្មី";
+        return;
+      }
+
+      const existing = Object.entries(cloudState.accounts).find(
+        ([, acc]) => acc.name.toLowerCase() === freshName.toLowerCase()
+      );
+
+      let targetId = makeId();
+      if (existing) {
+        targetId = existing[0];
+        cloudState.accounts[targetId].codeHash = digestCode(freshCode);
+      } else {
+        cloudState.accounts[targetId] = {
+          name: freshName,
+          codeHash: digestCode(freshCode)
+        };
+      }
+
+      ensureStatRecord(targetId, freshName);
+      session = { id: targetId, name: freshName, loggedIn: true };
+      persistSession();
+      syncCloud();
+
+      createFreshCodeInput.value = "";
+      newCodeCreatorBox.style.display = "none";
+      refreshHub();
+      openScreen(lobbyHubScreen);
+    });
+
+    hubSwitchAccBtn.addEventListener("click", () => {
+      if (inMatch) return;
+      session.loggedIn = false;
+      persistSession();
+      loginCodeInput.value = "";
+      newCodeCreatorBox.style.display = "none";
+      authMsg.textContent = "";
+      authErr.textContent = "";
+      openScreen(authScreen);
+    });
+
+    hubProfileBtn.addEventListener("click", () => {
+      if (inMatch) return;
+      profDisplayName.textContent = session.name;
+      profDisplayId.textContent = session.id;
+      profEditNameInput.value = session.name;
+      profSavedMsg.textContent = "";
+      openScreen(myProfScreen);
+    });
+
+    profSaveNameBtn.addEventListener("click", () => {
+      const updatedName = profEditNameInput.value.trim();
+      if (!updatedName) return;
+      session.name = updatedName;
+      if (cloudState.accounts[session.id]) {
+        cloudState.accounts[session.id].name = updatedName;
+      }
+      ensureStatRecord(session.id, updatedName);
+      persistSession();
+      syncCloud();
+      profDisplayName.textContent = updatedName;
+      profSavedMsg.textContent = "បានកែឈ្មោះរួចរាល់";
+      refreshHub();
+    });
+
+    profBackLobbyBtn.addEventListener("click", () => {
+      refreshHub();
+      openScreen(lobbyHubScreen);
+    });
+
+    function renderPeerProfile() {
+      peerMedalStatus.textContent = "";
+      if (!peerInfo.id) {
+        peerProfCard.innerHTML = `<div>មិនទាន់មានអ្នកលេងជាមួយនៅឡើយទេ</div>`;
+        sendDailyMedalBtn.disabled = true;
+        return;
+      }
+
+      ensureStatRecord(peerInfo.id, peerInfo.name);
+      const p = cloudState.stats[peerInfo.id];
+      const day = todayStr();
+      const myGiveKey = `${session.id}_${peerInfo.id}_${day}`;
+      const peerGiveKey = `${peerInfo.id}_${session.id}_${day}`;
+
+      const gaveToday = !!cloudState.medals[myGiveKey];
+      const receivedToday = !!cloudState.medals[peerGiveKey];
+
+      peerProfCard.innerHTML = `
+        <div><strong>ឈ្មោះ៖</strong> ${p.name} (${peerInfo.id})</div>
+        <div><strong>មេដៃ៖</strong> 🏅 ${p.medals || 0}</div>
+        <div><strong>ពិន្ទុ៖</strong> ${(p.points || 0).toLocaleString()}</div>
+        <div><strong>ឈ្នះ / ចាញ់៖</strong> ${p.wins || 0} ឈ្នះ • ${p.losses || 0} ចាញ់</div>
+        <div><strong>ថ្ងៃនេះ (${day})៖</strong> យើងឱ្យគេ ${gaveToday ? '<span class="ok">រួចហើយ (1/1)</span>' : '<span class="wait">មិនទាន់ឱ្យ (0/1)</span>'} • គេឱ្យយើង ${receivedToday ? '<span class="ok">រួចហើយ</span>' : '<span class="wait">មិនទាន់ឱ្យ</span>'}</div>
+      `;
+
+      sendDailyMedalBtn.disabled = gaveToday;
+      sendDailyMedalBtn.textContent = gaveToday ? "បានឱ្យមេដៃថ្ងៃនេះរួចហើយ (១/ថ្ងៃ)" : "ឱ្យមេដៃ (១ ដង/ថ្ងៃ)";
+    }
+
+    hubPeerProfileBtn.addEventListener("click", () => {
+      if (inMatch) return;
+      renderPeerProfile();
+      openScreen(peerProfScreen);
+    });
+
+    sendDailyMedalBtn.addEventListener("click", () => {
+      if (!peerInfo.id) return;
+      const day = todayStr();
+      const myGiveKey = `${session.id}_${peerInfo.id}_${day}`;
+      if (cloudState.medals[myGiveKey]) {
+        peerMedalStatus.textContent = "ថ្ងៃនេះអ្នកបានឱ្យមេដៃទៅអ្នកនេះម្តងរួចហើយ";
+        return;
+      }
+      ensureStatRecord(peerInfo.id, peerInfo.name);
+      cloudState.stats[peerInfo.id].medals = (cloudState.stats[peerInfo.id].medals || 0) + 1;
+      cloudState.medals[myGiveKey] = true;
+      syncCloud();
+      renderPeerProfile();
+      peerMedalStatus.textContent = `បានឱ្យមេដៃ ១ ទៅ ${peerInfo.name} សម្រាប់ថ្ងៃនេះ!`;
+    });
+
+    peerProfBackBtn.addEventListener("click", () => {
+      refreshHub();
+      openScreen(lobbyHubScreen);
+    });
+
+    function attachRoom(code) {
+      if (!db) return;
+      if (activeRoomRef) activeRoomRef.off();
+      activeRoomRef = db.ref(`raceRooms/${code}`);
+
+      activeRoomRef.child(`players/${session.id}`).set({
+        id: session.id,
+        name: session.name,
+        score: 0,
+        ready: false
+      });
+
+      activeRoomRef.on("value", (snap) => {
+        const room = snap.val();
+        if (!room) return;
+
+        const players = room.players || {};
+        const others = Object.values(players).filter((p) => p.id !== session.id);
+
+        if (others.length > 0) {
+          peerInfo = { id: others[0].id, name: others[0].name };
+          peerAgreed = !!others[0].ready;
+          peerPts = Number(others[0].score || 0);
+        } else {
+          peerInfo = { id: "", name: "" };
+          peerAgreed = false;
+          peerPts = 0;
         }
 
-        function saveCoinsToStorage() {
-            localStorage.setItem('saved_permanent_coins', coins);
-            coinsDisplay.innerText = coins;
-            shopCoins.innerText = coins;
+        const mine = players[session.id];
+        meAgreed = mine ? !!mine.ready : false;
+
+        updateRoomConsentUI();
+
+        if (room.status === "playing" && !inMatch && !matchOver) {
+          startLiveGame();
         }
-
-        function openCharacterScreen() {
-            startScreen.style.display = 'none';
-            characterScreen.style.display = 'flex';
-            highlightSelectedChar();
+        if (inMatch) {
+          gPeerScoreEl.textContent = Math.floor(peerPts).toLocaleString();
         }
+      });
+    }
 
-        function closeCharacterScreen() {
-            characterScreen.style.display = 'none';
-            startScreen.style.display = 'flex';
+    function updateRoomConsentUI() {
+      roomCodeTxt.textContent = roomCode;
+      const peerLine = peerInfo.id
+        ? `${peerInfo.name} (${peerInfo.id}) — ${peerAgreed ? '<span class="ok">✓ យល់ព្រមហើយ</span>' : '<span class="wait">⏳ មិនទាន់យល់ព្រម</span>'}`
+        : `<span class="wait">⏳ កំពុងរង់ចាំមនុស្សពិតចូលបន្ទប់...</span>`;
+
+      roomConsentPanel.innerHTML = `
+        <div><strong>អ្នក (${session.name} • ${session.id})៖</strong> ${meAgreed ? '<span class="ok">✓ យល់ព្រមហើយ</span>' : '<span class="wait">⏳ មិនទាន់យល់ព្រម</span>'}</div>
+        <div><strong>គូប្រកួត៖</strong> ${peerLine}</div>
+      `;
+
+      agreeMeBtn.textContent = meAgreed ? "✓ ខ្ញុំយល់ព្រមហើយ (ចុចបោះបង់)" : "ខ្ញុំយល់ព្រម";
+      const readyBoth = Boolean(peerInfo.id) && meAgreed && peerAgreed;
+      launchMatchBtn.disabled = !readyBoth;
+      launchMatchBtn.textContent = readyBoth
+        ? "ព្រមទាំងពីរហើយ — ចាប់ផ្តើមប្រកួត"
+        : "ចាប់ផ្តើមប្រកួត (ត្រូវព្រមទាំងពីរ)";
+    }
+
+    function openMatchRoom(mode, customCode = "") {
+      if (!hasFirebase) {
+        hubStatusInfo.innerHTML = `<span style="color:#ff8a80;">មិនទាន់ភ្ជាប់ Firebase Database</span>`;
+        return;
+      }
+
+      isRematchLobby = mode === "rematch";
+      friendRoomControls.style.display = isRematchLobby ? "none" : "block";
+      matchRoomTitle.textContent = isRematchLobby
+        ? "លេងបន្តទៀត (ត្រូវព្រមទាំងពីរ)"
+        : (mode === "quick" ? "ស្វែងរកអ្នកលេង" : "លេងជាមួយមិត្ត (កូដសាក់)");
+
+      roomCode = customCode || (mode === "quick" ? "PUBLIC_REAL_ROOM" : makeMatchCode());
+      roomCodeInput.value = roomCode;
+      meAgreed = false;
+      peerAgreed = false;
+      matchOver = false;
+
+      attachRoom(roomCode);
+      updateRoomConsentUI();
+      openScreen(matchRoomScreen);
+    }
+
+    hubFindPlayerBtn.addEventListener("click", () => openMatchRoom("quick", "PUBLIC_REAL_ROOM"));
+    hubPlayFriendBtn.addEventListener("click", () => openMatchRoom("friend", roomCode));
+
+    newMatchCodeBtn.addEventListener("click", () => {
+      roomCode = makeMatchCode();
+      roomCodeInput.value = roomCode;
+      openMatchRoom("friend", roomCode);
+    });
+
+    joinByMatchCodeBtn.addEventListener("click", () => {
+      const enteredCode = roomCodeInput.value.trim().toUpperCase();
+      if (!enteredCode) return;
+      openMatchRoom("friend", enteredCode);
+    });
+
+    agreeMeBtn.addEventListener("click", () => {
+      if (!activeRoomRef) return;
+      meAgreed = !meAgreed;
+      activeRoomRef.child(`players/${session.id}/ready`).set(meAgreed);
+    });
+
+    launchMatchBtn.addEventListener("click", () => {
+      if (!activeRoomRef || !peerInfo.id || !meAgreed || !peerAgreed) return;
+      activeRoomRef.update({ status: "playing", startedAt: Date.now() });
+    });
+
+    backToHubBtn.addEventListener("click", () => {
+      if (activeRoomRef) {
+        activeRoomRef.child(`players/${session.id}`).remove();
+        activeRoomRef.off();
+        activeRoomRef = null;
+      }
+      refreshHub();
+      openScreen(lobbyHubScreen);
+    });
+
+    function startLiveGame() {
+      myPts = 0;
+      peerPts = 0;
+      remainSec = DURATION_SEC;
+      inMatch = true;
+      matchOver = false;
+      lastFrameTime = performance.now();
+
+      gMyLabel.textContent = `ពិន្ទុ ${session.name}`;
+      gPeerLabel.textContent = `ពិន្ទុ ${peerInfo.name || "គូប្រកួត"}`;
+      gMyScoreEl.textContent = "0";
+      gPeerScoreEl.textContent = "0";
+      gTimerEl.textContent = DURATION_SEC.toFixed(1);
+      gTapBtn.disabled = false;
+      gEndBar.style.display = "none";
+
+      if (activeRoomRef) {
+        activeRoomRef.child(`players/${session.id}/score`).set(0);
+      }
+
+      openScreen(liveGameScreen);
+    }
+
+    gTapBtn.addEventListener("pointerdown", () => {
+      if (!inMatch || matchOver) return;
+      myPts += PTS_PER_CLICK;
+      gMyScoreEl.textContent = Math.floor(myPts).toLocaleString();
+      if (activeRoomRef) {
+        activeRoomRef.child(`players/${session.id}/score`).set(Math.floor(myPts));
+      }
+    });
+
+    function endLiveGame() {
+      if (matchOver) return;
+      matchOver = true;
+      inMatch = false;
+      remainSec = 0;
+      gTimerEl.textContent = "0.0";
+      gTapBtn.disabled = true;
+
+      if (activeRoomRef) {
+        activeRoomRef.update({ status: "finished" });
+        activeRoomRef.child(`players/${session.id}/ready`).set(false);
+      }
+
+      const finalMe = Math.floor(myPts);
+      const finalPeer = Math.floor(peerPts);
+      const iWon = finalMe >= finalPeer;
+
+      ensureStatRecord(session.id, session.name);
+      cloudState.stats[session.id].points = (cloudState.stats[session.id].points || 0) + finalMe;
+      if (iWon) {
+        cloudState.stats[session.id].wins = (cloudState.stats[session.id].wins || 0) + 1;
+      } else {
+        cloudState.stats[session.id].losses = (cloudState.stats[session.id].losses || 0) + 1;
+      }
+
+      if (peerInfo.id) {
+        ensureStatRecord(peerInfo.id, peerInfo.name);
+        cloudState.stats[peerInfo.id].points = (cloudState.stats[peerInfo.id].points || 0) + finalPeer;
+        if (!iWon) {
+          cloudState.stats[peerInfo.id].wins = (cloudState.stats[peerInfo.id].wins || 0) + 1;
+        } else {
+          cloudState.stats[peerInfo.id].losses = (cloudState.stats[peerInfo.id].losses || 0) + 1;
         }
+      }
 
-        function selectCharacter(charEmoji, cardId) {
-            currentCharacter = charEmoji;
-            player.innerText = currentCharacter;
-            localStorage.setItem('saved_player_char', currentCharacter);
-            highlightSelectedChar();
-            showMessage('✅ ដូរតួអង្គជោគជ័យ!');
+      syncCloud();
+      renderLeaderboards();
+
+      gEndBar.style.display = "block";
+      gEndResult.style.color = iWon ? "#69f0ae" : "#ff8a80";
+      gEndResult.textContent = iWon
+        ? `🏆 ${session.name} ឈ្នះ! (${finalMe} vs ${finalPeer})`
+        : `❌ ${session.name} ចាញ់! (${finalMe} vs ${finalPeer})`;
+    }
+
+    gExitBtn.addEventListener("click", () => {
+      inMatch = false;
+      if (activeRoomRef) {
+        activeRoomRef.child(`players/${session.id}`).remove();
+        activeRoomRef.off();
+        activeRoomRef = null;
+      }
+      refreshHub();
+      openScreen(lobbyHubScreen);
+    });
+
+    gContinueBtn.addEventListener("click", () => {
+      openMatchRoom("rematch", roomCode);
+    });
+
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (inMatch && !matchOver) {
+        remainSec = Math.max(0, remainSec - dt);
+        gTimerEl.textContent = remainSec.toFixed(1);
+        if (remainSec <= 0) {
+          endLiveGame();
         }
+      }
 
-        function highlightSelectedChar() {
-            document.querySelectorAll('.char-card').forEach(card => card.classList.remove('selected'));
-            if (currentCharacter === '🧙‍♂️') document.getElementById('char-wizard').classList.add('selected');
-            else if (currentCharacter === '🦸‍♂️') document.getElementById('char-hero').classList.add('selected');
-            else if (currentCharacter === '🤖') document.getElementById('char-robot').classList.add('selected');
-            else if (currentCharacter === '🐱') document.getElementById('char-cat').classList.add('selected');
-            else if (currentCharacter === '🥷') document.getElementById('char-ninja').classList.add('selected');
-        }
+      requestAnimationFrame(gameLoop);
+    }
 
-        function toggleEditName() {
-            nameInputContainer.style.display = 'block';
-            startNameInput.value = currentPlayerName;
-            startNameInput.focus();
-        }
-
-        function saveNewName() {
-            let newName = startNameInput.value.trim();
-            if (newName) {
-                currentPlayerName = newName;
-                currentNameLabel.innerText = currentPlayerName;
-                localStorage.setItem('saved_player_name', currentPlayerName);
-                showMessage('✅ ដូរឈ្មោះជោគជ័យ!');
-            }
-            nameInputContainer.style.display = 'none';
-        }
-
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        let isMusicPlaying = false;
-        let musicInterval = null;
-        const melodyNotes = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25];
-        
-        function toggleMusic() {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            isMusicPlaying = !isMusicPlaying;
-            if (isMusicPlaying) {
-                musicToggleBtn.innerText = '🎵 បើកភ្លេង';
-                musicToggleBtn.classList.add('playing');
-                startBGM();
-            } else {
-                musicToggleBtn.innerText = '🔇 បិទភ្លេង';
-                musicToggleBtn.classList.remove('playing');
-                stopBGM();
-            }
-        }
-
-        function playBGMNote() {
-            if (!isMusicPlaying) return;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.type = 'triangle';
-            const note = melodyNotes[Math.floor(Math.random() * melodyNotes.length)];
-            osc.frequency.setValueAtTime(note, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.4);
-        }
-
-        function startBGM() {
-            if (musicInterval) clearInterval(musicInterval);
-            musicInterval = setInterval(playBGMNote, 500);
-        }
-
-        function stopBGM() {
-            if (musicInterval) {
-                clearInterval(musicInterval);
-                musicInterval = null;
-            }
-        }
-
-        function showMessage(text) {
-            notification.innerText = text;
-            notification.style.display = 'block';
-            setTimeout(() => {
-                notification.style.display = 'none';
-            }, 1200);
-        }
-
-        function playSound(type) {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-            osc.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-
-            if (type === 'score') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15);
-                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
-                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.15);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.15);
-            } else if (type === 'gift') {
-                const now = audioCtx.currentTime;
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(400, now);
-                osc.frequency.setValueAtTime(600, now + 0.1);
-                osc.frequency.setValueAtTime(900, now + 0.2);
-                gainNode.gain.setValueAtTime(0.3, now);
-                gainNode.gain.linearRampToValueAtTime(0, now + 0.4);
-                osc.start(now);
-                osc.stop(now + 0.4);
-            } else if (type === 'hurt') {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(180, audioCtx.currentTime);
-                osc.frequency.linearRampToValueAtTime(40, audioCtx.currentTime + 0.3);
-                gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
-                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.3);
-            } else if (type === 'nextLevel') {
-                const now = audioCtx.currentTime;
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(523.25, now);       
-                osc.frequency.setValueAtTime(659.25, now + 0.1); 
-                osc.frequency.setValueAtTime(783.99, now + 0.2); 
-                osc.frequency.setValueAtTime(1046.50, now + 0.3);
-                
-                gainNode.gain.setValueAtTime(0.3, now);
-                gainNode.gain.linearRampToValueAtTime(0, now + 0.7);
-                osc.start(now);
-                osc.stop(now + 0.7);
-            }
-        }
-
-        function createExplosionEffect(x, y, type) {
-            const expDiv = document.createElement('div');
-            expDiv.classList.add('explosion');
-            expDiv.innerText = (type === 'bomb') ? '💥' : (type === 'gift') ? '🎉' : '🔥';
-            expDiv.style.left = (x - 10) + 'px';
-            expDiv.style.top = (y - 10) + 'px';
-            gameArea.appendChild(expDiv);
-            setTimeout(() => expDiv.remove(), 400);
-        }
-
-        startBtn.addEventListener('click', () => {
-            startScreen.style.display = 'none';
-            isGameStarted = true;
-            ingameExitBtn.style.display = 'inline-block'; 
-            updateThemeForLevel();
-            if (!isMusicPlaying) toggleMusic();
-            requestAnimationFrame(gameLoop);
-        });
-
-        function handleMove(clientX) {
-            if (!isGameStarted || isGameOver) return;
-            const rect = gameArea.getBoundingClientRect();
-            let x = clientX - rect.left - 22;
-            if (x < 0) x = 0;
-            if (x > gameArea.offsetWidth - 45) x = gameArea.offsetWidth - 45;
-            playerX = x;
-            player.style.left = playerX + 'px';
-        }
-
-        gameArea.addEventListener('mousemove', (e) => handleMove(e.clientX));
-        gameArea.addEventListener('touchmove', (e) => {
-            if (e.touches.length > 0) handleMove(e.touches[0].clientX);
-        }, { passive: true });
-        gameArea.addEventListener('click', (e) => handleMove(e.clientX));
-
-        function spawnItem() {
-            const itemElement = document.createElement('div');
-            itemElement.classList.add('item');
-            
-            const rand = Math.random();
-            let type = '';
-            if (rand < 0.22) {
-                type = 'goblin';
-                itemElement.innerText = '👹';
-            } else if (rand < 0.44) {
-                type = 'bomb';
-                itemElement.innerText = '💣';
-            } else if (rand < 0.60) {
-                type = 'gift';
-                itemElement.innerText = '🎁';
-            } else {
-                type = 'gem';
-                const gems = ['💎', '💍', '🪙', '⭐'];
-                itemElement.innerText = gems[Math.floor(Math.random() * gems.length)];
-            }
-
-            let itemX = Math.random() * (gameArea.offsetWidth - 35);
-            let itemY = -40;
-            let speed = (1.0 + Math.random() * 0.8) + (level * 0.04);
-
-            itemElement.style.left = itemX + 'px';
-            itemElement.style.top = itemY + 'px';
-            gameArea.appendChild(itemElement);
-
-            activeItems.push({ element: itemElement, x: itemX, y: itemY, speed: speed, type: type });
-        }
-
-        function gameLoop() {
-            if (!isGameStarted || isGameOver) return;
-
-            spawnTimer++;
-            if (spawnTimer > 60) {
-                spawnItem();
-                spawnTimer = 0;
-            }
-
-            for (let i = activeItems.length - 1; i >= 0; i--) {
-                let obj = activeItems[i];
-                obj.y += obj.speed;
-                obj.element.style.top = obj.y + 'px';
-
-                const playerRect = player.getBoundingClientRect();
-                const itemRect = obj.element.getBoundingClientRect();
-
-                if (
-                    itemRect.left < playerRect.right &&
-                    itemRect.right > playerRect.left &&
-                    itemRect.top < playerRect.bottom &&
-                    itemRect.bottom > playerRect.top
-                ) {
-                    const gameRect = gameArea.getBoundingClientRect();
-                    let effectX = itemRect.left - gameRect.left;
-                    let effectY = itemRect.top - gameRect.top;
-
-                    obj.element.remove();
-                    activeItems.splice(i, 1);
-
-                    if (obj.type === 'gem') {
-                        let addScore = doubleScoreActive ? 20 : 10;
-                        score += addScore;
-                        scoreDisplay.innerText = score;
-                        playSound('score');
-                        if (score >= targetScore) {
-                            ingameExitBtn.style.display = 'none';
-                            triggerShop();
-                            return;
-                        }
-                    } else if (obj.type === 'gift') {
-                        playSound('gift');
-                        createExplosionEffect(effectX, effectY, 'gift');
-                        
-                        let giftRand = Math.random();
-                        if (giftRand < 0.35) {
-                            coins += 50;
-                            saveCoinsToStorage();
-                            showMessage('🎁 បានកាដូ: 🪙 ទទួលបាន 50 កាក់!');
-                        } else if (giftRand < 0.70) {
-                            if (lives < 5) {
-                                lives++;
-                                updateLivesUI();
-                                showMessage('🎁 បានកាដូ: ❤️ បន្ថែមឈាម ១!');
-                            } else {
-                                inventory.life++;
-                                updateInventoryUI();
-                                showMessage('🎁 បានកាដូ: ❤️ រក្សាទុកឈាមក្នុងកាបូប!');
-                            }
-                        } else {
-                            inventory.shield++;
-                            updateInventoryUI();
-                            showMessage('🎁 បានកាដូ: 🛡️ បាន Shield ការពារ ១!');
-                        }
-                    } else {
-                        createExplosionEffect(effectX, effectY, obj.type);
-                        if (hasShield) {
-                            hasShield = false;
-                            showMessage('🛡️ Shield ការពារការខូចខាត!');
-                            player.innerText = currentCharacter;
-                        } else {
-                            lives--;
-                            updateLivesUI();
-                            playSound('hurt');
-                            if (lives <= 0) {
-                                isGameOver = true;
-                                ingameExitBtn.style.display = 'none';
-                                stopBGM();
-                                activeItems.forEach(item => item.element.remove());
-                                activeItems = [];
-                                
-                                let totalFinalScore = score + ((level - 1) * 100);
-                                finalScoreText.innerText = totalFinalScore;
-
-                                gameOverScreen.style.display = 'flex';
-                                return;
-                            }
-                        }
-                    }
-                    continue;
-                }
-
-                if (obj.y > gameArea.offsetHeight) {
-                    obj.element.remove();
-                    activeItems.splice(i, 1);
-                    if (obj.type === 'gem') {
-                        score -= 10;
-                        if (score < 0) score = 0;
-                        scoreDisplay.innerText = score;
-                        playSound('hurt');
-                    }
-                }
-            }
-
-            requestAnimationFrame(gameLoop);
-        }
-
-        function restartGame() {
-            location.reload();
-        }
-
-        function exitGameDuringPlay() {
-            isGameStarted = false;
-            isGameOver = true;
-            ingameExitBtn.style.display = 'none';
-            stopBGM();
-            activeItems.forEach(item => item.element.remove());
-            activeItems = [];
-
-            showMessage('🚪 ចាកចេញពីហ្គេម!');
-            setTimeout(() => {
-                location.reload();
-            }, 1000);
-        }
-
-        function triggerShop() {
-            playSound('nextLevel');
-            isGameStarted = false;
-            activeItems.forEach(obj => obj.element.remove());
-            activeItems = [];
-
-            coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
-            let earnedCoins = 50 + (level * 10);
-            coins += earnedCoins; 
-            saveCoinsToStorage();
-
-            if (level >= 60) {
-                showMessage('🏆 ឈ្នះទាំង 60 វគ្គដោយជោគជ័យ!');
-                stopBGM();
-                setTimeout(() => location.reload(), 2000);
-                return;
-            }
-
-            shopScreen.style.display = 'flex';
-        }
-
-        function buyItem(itemType) {
-            coins = parseInt(localStorage.getItem('saved_permanent_coins')) || 0;
-            let prices = { life: 20, shield: 35, speed: 25, double: 50 };
-
-            if (coins >= prices[itemType]) {
-                coins -= prices[itemType];
-                saveCoinsToStorage();
-                
-                if (itemType === 'life') {
-                    if (lives < 5) {
-                        lives++;
-                        updateLivesUI();
-                        showMessage('❤️ បន្ថែមឈាមជោគជ័យ!');
-                    } else {
-                        inventory.life++;
-                        updateInventoryUI();
-                        showMessage('❤️ ឈាមពេញ 5 ហើយ! រក្សាទុកក្នុងកាបូប');
-                    }
-                } else {
-                    inventory[itemType]++;
-                    updateInventoryUI();
-                    showMessage('✅ ទិញបានជោគជ័យ!');
-                }
-            } else {
-                showMessage('❌ កាក់ក្នុងកាបូបមិនគ្រប់គ្រាន់ទេ!');
-            }
-        }
-
-        function useItem(itemType) {
-            if (!isGameStarted || isGameOver) return;
-            if (inventory[itemType] > 0) {
-                if (itemType === 'life') {
-                    if (lives < 5) {
-                        inventory[itemType]--;
-                        updateInventoryUI();
-                        lives++;
-                        updateLivesUI();
-                        showMessage('❤️ បន្ថែមឈាមជោគជ័យ!');
-                    } else {
-                        showMessage('❌ ឈាមមានពេញ 5 ហើយ!');
-                    }
-                } else {
-                    inventory[itemType]--;
-                    updateInventoryUI();
-
-                    if (itemType === 'shield') {
-                        hasShield = true;
-                        player.innerText = '🛡️' + currentCharacter;
-                        showMessage('🛡️ បើកដំណើរការ Shield!');
-                    } else if (itemType === 'speed') {
-                        showMessage('⚡ ដំណើរការរត់លឿន!');
-                    } else if (itemType === 'double') {
-                        doubleScoreActive = true;
-                        showMessage('⭐ ពិន្ទុ x2 ដំណើរការ!');
-                    }
-                }
-            } else {
-                showMessage('❌ គ្មានរបស់នេះក្នុងកាបូបទេ!');
-            }
-        }
-
-        function updateInventoryUI() {
-            document.getElementById('count-life').innerText = inventory.life;
-            document.getElementById('count-shield').innerText = inventory.shield;
-            document.getElementById('count-speed').innerText = inventory.speed;
-            document.getElementById('count-double').innerText = inventory.double;
-        }
-
-        function nextLevelStart() {
-            shopScreen.style.display = 'none';
-            level++;
-            score = 0;
-            targetScore = level * 100;
-            
-            levelDisplay.innerText = level;
-            scoreDisplay.innerText = score;
-            targetDisplay.innerText = targetScore;
-
-            updateThemeForLevel();
-
-            isGameStarted = true;
-            ingameExitBtn.style.display = 'inline-block';
-            spawnTimer = 0;
-            requestAnimationFrame(gameLoop);
-            showMessage(`🎉 ចូលដល់វគ្គទី ${level}`);
-        }
-
-        function updateLivesUI() {
-            let hearts = '';
-            for (let i = 0; i < lives; i++) {
-                hearts += '❤️';
-            }
-            livesDisplay.innerText = hearts;
-        }
-    </script>
-
+    loginNameInput.value = session.name || "";
+    renderLeaderboards();
+    if (session.loggedIn && session.name) {
+      refreshHub();
+      openScreen(lobbyHubScreen);
+    } else {
+      openScreen(authScreen);
+    }
+    requestAnimationFrame(gameLoop);
+  </script>
 </body>
-                    </html>
+</html>
