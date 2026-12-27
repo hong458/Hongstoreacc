@@ -88,6 +88,14 @@
       font-size: 13px;
     }
     .id-val { color: #69f0ae; font-family: monospace; font-weight: bold; font-size: 14px; }
+    .search-ticker {
+      font-family: monospace;
+      font-size: 20px;
+      font-weight: bold;
+      color: #ffd54f;
+      letter-spacing: 1px;
+      margin: 6px 0;
+    }
 
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
     .panel {
@@ -242,7 +250,7 @@
   <div class="box" id="lobbyHubScreen" style="display: none;">
     <div class="top-bar">
       <div class="chip" id="hubUserChip">អ្នកលេង (ID-000000)</div>
-      <div class="eye-counter" title="ចំនួនអ្នកកំពុង Online លើ Web">
+      <div class="eye-counter" title="ចំនួនអ្នកកំពុងបើក Web / Online">
         <span>👁</span>
         <span id="onlineEyeCount">0 Online</span>
       </div>
@@ -259,37 +267,39 @@
     <div class="err" id="hubErrMsg"></div>
 
     <div class="mode-grid">
-      <button type="button" class="btn-primary" id="hubAutoPublicBtn">Auto រកអ្នកលេង (Public)</button>
-      <button type="button" class="btn-teal" id="hubOpenAddIdBtn">Add ID លេងជាមួយមិត្ត</button>
+      <button type="button" class="btn-primary" id="hubAutoPublicBtn">Start / ស្វែងរកគូ</button>
+      <button type="button" class="btn-teal" id="hubOpenAddIdBtn">Add ID រកមិត្តលេង</button>
     </div>
 
     <div class="panel" style="margin-top: 12px; margin-bottom: 0;">
-      <div><strong>ស្ថានភាពអ្នកលេង (ខៀវ = Online/កំពុងលេង • ក្រហម = មិនទាន់លេង)៖</strong></div>
+      <div><strong>អ្នកកំពុង Online លើ Web (បើក Web ទោះមិនទាន់លេងក៏បង្ហាញ)៖</strong></div>
       <div class="presence-list" id="lobbyPresenceList"></div>
     </div>
   </div>
 
-  <!-- ៣ក. ផ្ទាំង Public Auto Match -->
+  <!-- ៣ក. ផ្ទាំង Start / ស្វែងរកគូ (លេខឡើងរហូត 1234567... រង់ចាំគូស្វែងរកពិត និងមិនប៉ះពាល់អ្នកកំពុងលេង) -->
   <div class="box" id="publicQueueScreen" style="display: none;">
-    <h3 style="margin: 0 0 8px;">Public Auto រកអ្នកលេង (1 vs 1)</h3>
+    <h3 style="margin: 0 0 8px;">កំពុងស្វែងរកគូប្រកួត (1 vs 1)</h3>
     <div class="id-box">
       <span>ID របស់អ្នក៖</span>
       <span class="id-val" id="pubMyIdTxt">ID-000000</span>
     </div>
 
     <div class="panel" id="pubQueueStatus">
-      <span class="wait">⏳ កំពុងស្វែងរកអ្នកលេងពិត 1 vs 1... បើមានអ្នកចុច Start ក្រោយ នឹងចាប់គូឱ្យភ្លាម។</span>
+      <div><strong>លេខស្វែងរក៖</strong></div>
+      <div class="search-ticker" id="searchCounterNum">1</div>
+      <div class="wait">⏳ រង់ចាំ Account មួយទៀតចុចស្វែងរកដែរ (បើគេកំពុងប្រកួត នឹងរង់ចាំគេប្រកួតចប់សិន និងមិនប៉ះពាល់ការលេងរបស់គេឡើយ)</div>
     </div>
     <div class="err" id="pubQueueErr"></div>
 
     <button type="button" class="btn-red" style="width: 100%;" id="cancelPublicQueueBtn">ចេញពីការលេង</button>
   </div>
 
-  <!-- ៣ខ. ផ្ទាំង Add ID លេងជាមួយមិត្ត -->
+  <!-- ៣ខ. ផ្ទាំង Add ID រកមិត្តលេង (ត្រូវផ្ញើសំណើទៅគេ & គេយល់ព្រមទើបបើកប៊ូតុងលេង; បើគេបិទ ឬ Refresh នឹងលេងមិនបានទេ) -->
   <div class="box" id="addFriendIdScreen" style="display: none;">
-    <h3 style="margin: 0 0 8px;">Add ID លេងជាមួយមិត្ត (1 vs 1)</h3>
+    <h3 style="margin: 0 0 8px;">Add ID រកមិត្តលេង (1 vs 1)</h3>
     <div class="id-box">
-      <span>ID របស់អ្នក (ប្រាប់មិត្តដើម្បី Add)៖</span>
+      <span>ID របស់អ្នក៖</span>
       <span class="id-val" id="friendMyIdTxt">ID-000000</span>
     </div>
 
@@ -297,12 +307,21 @@
     <input type="text" class="text-input" id="friendTargetIdInput" placeholder="ID-XXXXXX" maxlength="16" />
 
     <div class="btn-row" style="margin-bottom: 10px;">
-      <button type="button" class="btn-primary" style="flex: 1;" id="addFriendSubmitBtn">Add ID ផ្គូផ្គង 1 vs 1</button>
+      <button type="button" class="btn-primary" style="flex: 1;" id="addFriendSubmitBtn">ផ្ញើសំណើលេង (Send)</button>
     </div>
 
-    <div class="panel" id="friendInvitePanel">
-      <div><strong>ស្ថានភាពការ Add ID៖</strong> <span class="wait">វាយ ID មិត្តភក្តិដើម្បីផ្គូផ្គង 1 vs 1 ឬរង់ចាំមិត្ត Add ID របស់អ្នក។</span></div>
+    <div class="panel" id="friendTargetPreview">
+      <div><strong>ស្ថានភាព Add ID៖</strong> មិនទាន់បានផ្ញើសំណើ</div>
     </div>
+
+    <div class="panel" id="friendIncomingInviteBox" style="display: none; border: 1px solid rgba(0, 191, 165, 0.5);">
+      <div id="friendIncomingText"></div>
+      <div class="btn-row" style="margin-top: 8px;">
+        <button type="button" class="btn-teal" style="flex: 1;" id="acceptFriendInviteBtn">យល់ព្រមបើកប៊ូតុងលេង</button>
+        <button type="button" class="btn-red" style="flex: 1;" id="declineFriendInviteBtn">បដិសេធ</button>
+      </div>
+    </div>
+
     <div class="msg" id="friendInviteMsg"></div>
     <div class="err" id="friendInviteErr"></div>
 
@@ -398,7 +417,7 @@
     </div>
 
     <div style="margin-top: 8px; text-align: center;">
-      <button type="button" class="btn-red" style="width: 100%;" id="gLeaveNowBtn">ចេញពីការលេង</button>
+      <button type="button" class="btn-red" style="width: 100%;" id="gLeaveNowBtn">ចេញភ្លាម (ចាញ់)</button>
     </div>
 
     <div class="post-match-bar" id="gEndBar">
@@ -456,8 +475,8 @@
     const DURATION_SEC = 30.0;
     const PTS_PER_CLICK = 2;
     const LEADERBOARD_LIMIT = 50;
+    const ONLINE_WINDOW_MS = 25000;
 
-    // បង្រួមលេខធំៗជា K, M, B, T
     function formatCompactNum(num) {
       const n = Number(num || 0);
       const abs = Math.abs(n);
@@ -538,57 +557,57 @@
       db.ref("raceMultiplayerData").set(cloudState);
     }
 
-    function setMyPresence(isOnline) {
+    let myPts = 0;
+    let peerPts = 0;
+    let remainSec = DURATION_SEC;
+    let inMatch = false;
+    let matchOver = false;
+    let matchStartedByTimerBtn = false;
+    let lastFrameTime = performance.now();
+
+    function heartbeatPresence() {
       if (!db || !session.loggedIn || !session.id) return;
       const ref = db.ref(`racePresence/${session.id}`);
-      if (isOnline) {
-        ref.set({
-          id: session.id,
-          name: session.name,
-          state: "online",
-          updatedAt: Date.now()
-        });
-        ref.onDisconnect().set({
-          id: session.id,
-          name: session.name,
-          state: "idle",
-          updatedAt: Date.now()
-        });
-      } else {
-        ref.set({
-          id: session.id,
-          name: session.name,
-          state: "idle",
-          updatedAt: Date.now()
-        });
-      }
+      ref.set({
+        id: session.id,
+        name: session.name,
+        online: true,
+        inMatch: !!inMatch,
+        lastSeen: Date.now()
+      });
+      ref.onDisconnect().remove();
+    }
+
+    setInterval(() => {
+      if (session.loggedIn) heartbeatPresence();
+    }, 10000);
+
+    function isEntryOnline(p) {
+      if (!p || !p.online) return false;
+      return Date.now() - Number(p.lastSeen || 0) <= ONLINE_WINDOW_MS;
     }
 
     function renderPresenceList() {
-      const entries = Object.values(presenceMap || {});
-      const onlineCount = entries.filter((p) => p && p.state === "online").length;
+      const entries = Object.values(presenceMap || {}).filter(isEntryOnline);
       const eyeEl = document.getElementById("onlineEyeCount");
       if (eyeEl) {
-        eyeEl.textContent = `${onlineCount} Online`;
+        eyeEl.textContent = `${entries.length} Online`;
       }
 
       const el = document.getElementById("lobbyPresenceList");
       if (!el) return;
       if (!entries.length) {
-        el.innerHTML = `<div class="presence-item"><span>គ្មានអ្នកលេងសកម្ម</span><span class="badge-red">មិនទាន់លេង</span></div>`;
+        el.innerHTML = `<div class="presence-item"><span>មិនទាន់មានអ្នក Online</span><span class="badge-red">0 Online</span></div>`;
         return;
       }
       el.innerHTML = entries
-        .slice(0, 8)
-        .map((p) => {
-          const isBlue = p.state === "online";
-          return `
-            <div class="presence-item">
-              <span>${p.name || p.id} (${p.id})</span>
-              <span class="${isBlue ? "badge-blue" : "badge-red"}">${isBlue ? "Online / កំពុងលេង" : "មិនទាន់លេង"}</span>
-            </div>
-          `;
-        })
+        .slice(0, 12)
+        .map((p) => `
+          <div class="presence-item">
+            <span>${p.name || p.id} (${p.id})</span>
+            <span class="badge-blue">${p.inMatch ? "កំពុងប្រកួត" : "Online"}</span>
+          </div>
+        `)
         .join("");
     }
 
@@ -668,14 +687,18 @@
     const hubOpenAddIdBtn = document.getElementById("hubOpenAddIdBtn");
 
     const pubMyIdTxt = document.getElementById("pubMyIdTxt");
-    const pubQueueStatus = document.getElementById("pubQueueStatus");
+    const searchCounterNum = document.getElementById("searchCounterNum");
     const pubQueueErr = document.getElementById("pubQueueErr");
     const cancelPublicQueueBtn = document.getElementById("cancelPublicQueueBtn");
 
     const friendMyIdTxt = document.getElementById("friendMyIdTxt");
     const friendTargetIdInput = document.getElementById("friendTargetIdInput");
     const addFriendSubmitBtn = document.getElementById("addFriendSubmitBtn");
-    const friendInvitePanel = document.getElementById("friendInvitePanel");
+    const friendTargetPreview = document.getElementById("friendTargetPreview");
+    const friendIncomingInviteBox = document.getElementById("friendIncomingInviteBox");
+    const friendIncomingText = document.getElementById("friendIncomingText");
+    const acceptFriendInviteBtn = document.getElementById("acceptFriendInviteBtn");
+    const declineFriendInviteBtn = document.getElementById("declineFriendInviteBtn");
     const friendInviteMsg = document.getElementById("friendInviteMsg");
     const friendInviteErr = document.getElementById("friendInviteErr");
     const backFromFriendAddBtn = document.getElementById("backFromFriendAddBtn");
@@ -720,18 +743,16 @@
     let activeMatchKey = "";
     let activeMatchRef = null;
     let queueRef = null;
+    let pairListenerRef = null;
+    let searchTickerInterval = null;
+    let searchStepCount = 1;
     let friendInvitesRef = null;
+    let friendAcceptedWatchRef = null;
+    let sentInviteTargetId = "";
+    let pendingIncomingInvite = null;
     let currentModeType = "public";
     let peerInfo = { id: "", name: "" };
     let searchedTarget = null;
-
-    let myPts = 0;
-    let peerPts = 0;
-    let remainSec = DURATION_SEC;
-    let inMatch = false;
-    let matchOver = false;
-    let matchStartedByTimerBtn = false;
-    let lastFrameTime = performance.now();
 
     function refreshHub() {
       hubErrMsg.textContent = "";
@@ -739,7 +760,7 @@
       hubStatusInfo.innerHTML = `
         <div><strong>អ្នកលេង៖</strong> ${session.name}</div>
         <div><strong>ID៖</strong> <span class="id-val">${session.id}</span></div>
-        <div><strong>មុខងារ៖</strong> 1 vs 1 • Top 50 ចំណាត់ថ្នាក់ • ពិន្ទុបង្រួម K/M/B/T</div>
+        <div><strong>របៀបលេង 1 vs 1៖</strong> ស្វែងរកគូពិត ឬ Add ID រង់ចាំយល់ព្រមមុនបើកប៊ូតុងលេង</div>
       `;
       renderLeaderboards();
       renderPresenceList();
@@ -771,26 +792,57 @@
       inMatch = false;
       matchOver = false;
       matchStartedByTimerBtn = false;
+      pendingIncomingInvite = null;
 
+      if (searchTickerInterval) {
+        clearInterval(searchTickerInterval);
+        searchTickerInterval = null;
+      }
+      if (pairListenerRef) {
+        pairListenerRef.off();
+        pairListenerRef.remove();
+        pairListenerRef = null;
+      }
       if (queueRef) {
         queueRef.child(session.id).remove();
         queueRef.off();
         queueRef = null;
       }
       if (friendInvitesRef) {
+        friendInvitesRef.child(session.id).remove();
         friendInvitesRef.off();
         friendInvitesRef = null;
       }
+      if (friendAcceptedWatchRef) {
+        friendAcceptedWatchRef.off();
+        if (sentInviteTargetId) {
+          db?.ref(`raceFriendInvites/${sentInviteTargetId}`).remove();
+          sentInviteTargetId = "";
+        }
+        friendAcceptedWatchRef = null;
+      }
       if (activeMatchRef) {
         if (activeMatchKey) {
-          db?.ref(`raceActiveMatches/${activeMatchKey}/players/${session.id}`).remove();
+          db?.ref(`raceActiveMatches/${activeMatchKey}/players/${session.id}`).update({ leftEarly: true });
         }
         activeMatchRef.off();
         activeMatchRef = null;
       }
       activeMatchKey = "";
-      setMyPresence(false);
+      heartbeatPresence();
     }
+
+    // បើបិទទំព័រ ឬ Refresh -> លុបការស្វែងរក & សំណើ Add ID ភ្លាម មិនឱ្យលេងបានទេ
+    window.addEventListener("beforeunload", () => {
+      if (!db || !session.id) return;
+      db.ref(`racePublicQueue/${session.id}`).remove();
+      db.ref(`racePublicPair/${session.id}`).remove();
+      db.ref(`raceFriendInvites/${session.id}`).remove();
+      if (sentInviteTargetId) {
+        db.ref(`raceFriendInvites/${sentInviteTargetId}`).remove();
+      }
+      db.ref(`racePresence/${session.id}`).remove();
+    });
 
     function returnToLobbyClean() {
       stopAllListenersAndLeave();
@@ -833,7 +885,7 @@
       ensureStatRecord(accId, accObj.name);
       persistSession();
       syncCloud();
-      setMyPresence(false);
+      heartbeatPresence();
       refreshHub();
       openScreen(lobbyHubScreen);
     });
@@ -880,7 +932,7 @@
       session = { id: targetId, name: freshName, loggedIn: true };
       persistSession();
       syncCloud();
-      setMyPresence(false);
+      heartbeatPresence();
 
       createFreshCodeInput.value = "";
       newCodeCreatorBox.style.display = "none";
@@ -890,6 +942,7 @@
 
     hubSwitchAccBtn.addEventListener("click", () => {
       if (inMatch) return;
+      db?.ref(`racePresence/${session.id}`).remove();
       stopAllListenersAndLeave();
       session.loggedIn = false;
       persistSession();
@@ -941,7 +994,7 @@
       ensureStatRecord(session.id, updatedName);
       persistSession();
       syncCloud();
-      setMyPresence(false);
+      heartbeatPresence();
       renderMyProfileDetails();
       profSavedMsg.textContent = "បានកែឈ្មោះរួចរាល់";
       refreshHub();
@@ -1063,10 +1116,27 @@
 
     function bind1v1Match(matchKey, opponentId, opponentName, modeType) {
       if (!db || inMatch) return;
+      if (searchTickerInterval) {
+        clearInterval(searchTickerInterval);
+        searchTickerInterval = null;
+      }
+      if (pairListenerRef) {
+        pairListenerRef.off();
+        pairListenerRef = null;
+      }
       if (queueRef) {
         queueRef.child(session.id).remove();
         queueRef.off();
         queueRef = null;
+      }
+      if (friendInvitesRef) {
+        friendInvitesRef.child(session.id).remove();
+        friendInvitesRef.off();
+        friendInvitesRef = null;
+      }
+      if (friendAcceptedWatchRef) {
+        friendAcceptedWatchRef.off();
+        friendAcceptedWatchRef = null;
       }
 
       activeMatchKey = matchKey;
@@ -1078,32 +1148,20 @@
       const matchRef = db.ref(`raceActiveMatches/${matchKey}`);
       activeMatchRef = matchRef;
 
-      matchRef.once("value", (snap) => {
-        const existing = snap.val() || {};
-        const players = existing.players || {};
-        const isParticipant = Boolean(players[session.id]) || existing.p1 === session.id || existing.p2 === session.id;
-
-        if (!isParticipant && Object.keys(players).length >= 2) {
-          pubQueueErr.textContent = "ការប្រកួត 1 vs 1 នេះកំពុងដំណើរការរួចហើយ — មិនអាចចូលជ្រៀតបានទេ។";
-          return;
-        }
-
-        matchRef.child(`players/${session.id}`).set({
-          id: session.id,
-          name: session.name,
-          score: 0
-        });
-        matchRef.child(`players/${session.id}`).onDisconnect().remove();
-        if (!existing.p1) matchRef.child("p1").set(session.id);
-        if (!existing.p2 && existing.p1 && existing.p1 !== session.id) matchRef.child("p2").set(session.id);
-
-        preMatchInfoPanel.innerHTML = `
-          <div><strong>របៀប៖</strong> ${modeType === "public" ? "Public Auto 1 vs 1" : "Add ID មិត្តភក្តិ 1 vs 1"}</div>
-          <div><strong>អ្នក៖</strong> ${session.name} (${session.id})</div>
-          <div><strong>គូប្រកួត៖</strong> ${opponentName} (${opponentId})</div>
-        `;
-        openScreen(preMatchSetupScreen);
+      matchRef.child(`players/${session.id}`).set({
+        id: session.id,
+        name: session.name,
+        score: 0,
+        leftEarly: false
       });
+      matchRef.child(`players/${session.id}`).onDisconnect().update({ leftEarly: true });
+
+      preMatchInfoPanel.innerHTML = `
+        <div><strong>របៀប៖</strong> ${modeType === "public" ? "Public 1 vs 1" : "Add ID មិត្តភក្តិ 1 vs 1"}</div>
+        <div><strong>អ្នក៖</strong> ${session.name} (${session.id})</div>
+        <div><strong>គូប្រកួត៖</strong> ${opponentName} (${opponentId})</div>
+      `;
+      openScreen(preMatchSetupScreen);
 
       matchRef.on("value", (snap) => {
         const data = snap.val();
@@ -1115,6 +1173,9 @@
           peerPts = Number(other.score || 0);
           if (inMatch) {
             gPeerScoreEl.textContent = formatCompactNum(peerPts);
+            if (other.leftEarly && !matchOver) {
+              finishMatchOutcome(true, "គូប្រកួតបានចេញភ្លាម!");
+            }
           }
         }
         if (data.status === "playing" && !inMatch && !matchOver && matchStartedByTimerBtn) {
@@ -1123,77 +1184,112 @@
       });
     }
 
+    // ស្វែងរកគូ៖ លេខរត់ឡើងរហូត 1234567... រង់ចាំគូស្វែងរកពិត និងមិនប៉ះពាល់អ្នកកំពុងលេង
     hubAutoPublicBtn.addEventListener("click", async () => {
       if (!hasFirebase) {
         hubErrMsg.textContent = "មិនទាន់ភ្ជាប់ Firebase Database";
         return;
       }
       stopAllListenersAndLeave();
-      setMyPresence(true);
       pubMyIdTxt.textContent = session.id;
       pubQueueErr.textContent = "";
-      pubQueueStatus.innerHTML = `<span class="wait">⏳ កំពុងស្វែងរកអ្នកលេងពិត 1 vs 1...</span>`;
+      searchStepCount = 1;
+      searchCounterNum.textContent = String(searchStepCount);
       openScreen(publicQueueScreen);
 
+      if (searchTickerInterval) clearInterval(searchTickerInterval);
+      searchTickerInterval = setInterval(() => {
+        searchStepCount = searchStepCount * 10 + ((searchStepCount % 9) + 1);
+        if (searchStepCount > 9007199254740990) searchStepCount = 1;
+        searchCounterNum.textContent = String(searchStepCount);
+      }, 220);
+
       queueRef = db.ref("racePublicQueue");
-      const snap = await queueRef.once("value");
-      const waitingList = snap.val() || {};
-      const waitingCandidate = Object.values(waitingList).find((item) => item && item.id !== session.id);
+      await queueRef.child(session.id).set({
+        id: session.id,
+        name: session.name,
+        status: "searching",
+        joinedAt: Date.now()
+      });
+      queueRef.child(session.id).onDisconnect().remove();
 
-      if (waitingCandidate) {
-        const pairKey = [session.id, waitingCandidate.id].sort().join("_");
-        await queueRef.child(waitingCandidate.id).remove();
-        await db.ref(`racePublicPair/${waitingCandidate.id}`).set({
-          matchKey: pairKey,
-          peerId: session.id,
-          peerName: session.name,
-          createdAt: Date.now()
-        });
-        bind1v1Match(pairKey, waitingCandidate.id, waitingCandidate.name, "public");
-      } else {
-        await queueRef.child(session.id).set({
-          id: session.id,
-          name: session.name,
-          joinedAt: Date.now()
-        });
-        queueRef.child(session.id).onDisconnect().remove();
+      pairListenerRef = db.ref(`racePublicPair/${session.id}`);
+      pairListenerRef.on("value", async (pairSnap) => {
+        const pairData = pairSnap.val();
+        if (pairData && pairData.matchKey) {
+          const refCopy = pairListenerRef;
+          pairListenerRef = null;
+          refCopy.off();
+          await refCopy.remove();
+          bind1v1Match(pairData.matchKey, pairData.peerId, pairData.peerName, "public");
+        }
+      });
 
-        const pairListenerRef = db.ref(`racePublicPair/${session.id}`);
-        pairListenerRef.on("value", async (pairSnap) => {
-          const pairData = pairSnap.val();
-          if (pairData && pairData.matchKey) {
-            pairListenerRef.off();
-            await pairListenerRef.remove();
-            bind1v1Match(pairData.matchKey, pairData.peerId, pairData.peerName, "public");
-          }
+      const tryMatchSearchingPeers = async () => {
+        if (!queueRef || inMatch || matchOver) return;
+        const snap = await queueRef.once("value");
+        const waitingList = snap.val() || {};
+        const candidate = Object.values(waitingList).find((item) => {
+          if (!item || item.id === session.id || item.status !== "searching") return false;
+          const pPresence = presenceMap?.[item.id];
+          if (pPresence && pPresence.inMatch) return false;
+          return true;
         });
-      }
+        if (candidate) {
+          const pairKey = [session.id, candidate.id].sort().join("_");
+          await queueRef.child(session.id).remove();
+          await queueRef.child(candidate.id).remove();
+          await db.ref(`racePublicPair/${candidate.id}`).set({
+            matchKey: pairKey,
+            peerId: session.id,
+            peerName: session.name,
+            createdAt: Date.now()
+          });
+          bind1v1Match(pairKey, candidate.id, candidate.name, "public");
+        }
+      };
+
+      queueRef.on("child_added", tryMatchSearchingPeers);
+      tryMatchSearchingPeers();
     });
 
     cancelPublicQueueBtn.addEventListener("click", () => {
       returnToLobbyClean();
     });
 
+    // Add ID រកមិត្តលេង៖ ត្រូវ Send ទៅគេ & គេចុចយល់ព្រមទើបបើកប៊ូតុងលេង; បើគេបិទ ឬ Refresh នឹងលេងមិនបានទេ
     hubOpenAddIdBtn.addEventListener("click", () => {
       if (!hasFirebase) {
         hubErrMsg.textContent = "មិនទាន់ភ្ជាប់ Firebase Database";
         return;
       }
       stopAllListenersAndLeave();
-      setMyPresence(true);
       friendMyIdTxt.textContent = session.id;
       friendTargetIdInput.value = "";
+      friendTargetPreview.innerHTML = `<div><strong>ស្ថានភាព Add ID៖</strong> មិនទាន់បានផ្ញើសំណើ</div>`;
+      friendIncomingInviteBox.style.display = "none";
       friendInviteMsg.textContent = "";
       friendInviteErr.textContent = "";
-      friendInvitePanel.innerHTML = `<div><strong>ស្ថានភាពការ Add ID៖</strong> <span class="wait">វាយ ID មិត្តភក្តិដើម្បីផ្គូផ្គង 1 vs 1 ឬរង់ចាំមិត្ត Add ID របស់អ្នក។</span></div>`;
       openScreen(addFriendIdScreen);
 
-      friendInvitesRef = db.ref(`raceFriendInvites/${session.id}`);
-      friendInvitesRef.on("value", (snap) => {
+      friendInvitesRef = db.ref("raceFriendInvites");
+      friendInvitesRef.child(session.id).onDisconnect().remove();
+      friendInvitesRef.child(session.id).on("value", (snap) => {
         const inv = snap.val();
-        if (inv && inv.fromId && inv.matchKey) {
-          friendInviteMsg.textContent = `${inv.fromName} (${inv.fromId}) បាន Add ID ផ្គូផ្គង 1 vs 1 ជាមួយអ្នក!`;
-          bind1v1Match(inv.matchKey, inv.fromId, inv.fromName, "friend");
+        if (inv && inv.fromId && inv.status === "pending") {
+          const senderPresence = presenceMap?.[inv.fromId];
+          if (senderPresence && !isEntryOnline(senderPresence)) {
+            snap.ref.remove();
+            pendingIncomingInvite = null;
+            friendIncomingInviteBox.style.display = "none";
+            return;
+          }
+          pendingIncomingInvite = inv;
+          friendIncomingText.innerHTML = `<strong>${inv.fromName}</strong> (${inv.fromId}) បានផ្ញើសំណើលេង 1 vs 1 មកអ្នក!`;
+          friendIncomingInviteBox.style.display = "block";
+        } else {
+          pendingIncomingInvite = null;
+          friendIncomingInviteBox.style.display = "none";
         }
       });
     });
@@ -1207,24 +1303,106 @@
         return;
       }
       if (targetId === session.id) {
-        friendInviteErr.textContent = "មិនអាច Add ID ខ្លួនឯងដើម្បីលេង 1 vs 1 បានទេ";
+        friendInviteErr.textContent = "មិនអាច Add ID ខ្លួនឯងបានទេ";
         return;
       }
 
-      const targetAcc = cloudState.accounts[targetId];
-      const targetStat = cloudState.stats[targetId];
-      const targetName = targetAcc?.name || targetStat?.name || targetId;
-      const pairKey = [session.id, targetId].sort().join("_");
+      const foundAcc = findAccountByNameOrId(targetId);
+      if (!foundAcc) {
+        friendTargetPreview.innerHTML = `<div><strong>ស្ថានភាព Add ID៖</strong> រកមិនឃើញ ID «${targetId}» ទេ</div>`;
+        friendInviteErr.textContent = "រកមិនឃើញ Account តាម ID នេះទេ";
+        return;
+      }
 
-      await db.ref(`raceFriendInvites/${targetId}`).set({
+      // ពិនិត្យមើលថាគេកំពុង Online លើ Web ឬទេ (បើគេបិទ ឬ Refresh នឹងលេងមិនបានទេ)
+      const targetPresence = presenceMap?.[foundAcc.id];
+      if (!isEntryOnline(targetPresence)) {
+        friendTargetPreview.innerHTML = `<div><strong>${foundAcc.name} (${foundAcc.id})៖</strong> <span class="badge-red">កំពុងបិទ / Refresh</span></div>`;
+        friendInviteErr.textContent = "Account នេះកំពុងបិទ ឬ Refresh — មិនអាចលេងជាមួយគេបានទេ";
+        return;
+      }
+
+      // បើគេកំពុងប្រកួត នឹងរង់ចាំគេប្រកួតចប់សិន មិនប៉ះពាល់ការលេងរបស់គេ
+      if (targetPresence.inMatch) {
+        friendTargetPreview.innerHTML = `<div><strong>${foundAcc.name} (${foundAcc.id})៖</strong> <span class="wait">កំពុងប្រកួត — រង់ចាំគេចប់សិន</span></div>`;
+        friendInviteMsg.textContent = `${foundAcc.name} កំពុងប្រកួត មិនប៉ះពាល់គេទេ`;
+        return;
+      }
+
+      sentInviteTargetId = foundAcc.id;
+      const pairKey = [session.id, foundAcc.id].sort().join("_");
+      const inviteRef = db.ref(`raceFriendInvites/${foundAcc.id}`);
+      await inviteRef.set({
         fromId: session.id,
         fromName: session.name,
+        toId: foundAcc.id,
+        toName: foundAcc.name,
         matchKey: pairKey,
+        status: "pending",
         createdAt: Date.now()
       });
+      inviteRef.onDisconnect().remove();
 
-      friendInviteMsg.textContent = `បាន Add ID ${targetId} (${targetName}) រួចរាល់ — កំពុងចូលបន្ទប់ត្រៀម 1 vs 1...`;
-      bind1v1Match(pairKey, targetId, targetName, "friend");
+      friendTargetPreview.innerHTML = `
+        <div><strong>បានផ្ញើសំណើទៅ៖</strong> <span class="ok">${foundAcc.name}</span> (<span class="id-val">${foundAcc.id}</span>)</div>
+        <div><strong>ស្ថានភាព៖</strong> <span class="wait">រង់ចាំគេចុចយល់ព្រមទើបបើកប៊ូតុងលេង...</span></div>
+      `;
+      friendInviteMsg.textContent = `បាន Send សំណើទៅ ${foundAcc.name} — បើគេបិទ ឬ Refresh នឹងលេងមិនបានទេ`;
+
+      if (friendAcceptedWatchRef) friendAcceptedWatchRef.off();
+      friendAcceptedWatchRef = db.ref(`raceFriendInvites/${foundAcc.id}`);
+      friendAcceptedWatchRef.on("value", async (snap) => {
+        const val = snap.val();
+        if (!val) {
+          if (sentInviteTargetId === foundAcc.id) {
+            friendInviteErr.textContent = "សំណើត្រូវបានបិទ/លុប (អាចដោយសារគេបិទ ឬ Refresh)";
+          }
+          return;
+        }
+        const liveTargetPres = presenceMap?.[foundAcc.id];
+        if (!isEntryOnline(liveTargetPres)) {
+          await snap.ref.remove();
+          sentInviteTargetId = "";
+          friendInviteErr.textContent = `${foundAcc.name} បានបិទ ឬ Refresh — មិនអាចលេងជាមួយគេបានទេ`;
+          return;
+        }
+        if (val.fromId === session.id && val.status === "accepted") {
+          friendAcceptedWatchRef.off();
+          friendAcceptedWatchRef = null;
+          sentInviteTargetId = "";
+          await snap.ref.remove();
+          bind1v1Match(pairKey, foundAcc.id, foundAcc.name, "friend");
+        } else if (val.fromId === session.id && val.status === "declined") {
+          friendAcceptedWatchRef.off();
+          friendAcceptedWatchRef = null;
+          sentInviteTargetId = "";
+          await snap.ref.remove();
+          friendInviteErr.textContent = `${foundAcc.name} បានបដិសេធសំណើលេង`;
+        }
+      });
+    });
+
+    acceptFriendInviteBtn.addEventListener("click", async () => {
+      if (!pendingIncomingInvite) return;
+      const inv = pendingIncomingInvite;
+      const senderPres = presenceMap?.[inv.fromId];
+      if (!isEntryOnline(senderPres)) {
+        await db.ref(`raceFriendInvites/${session.id}`).remove();
+        pendingIncomingInvite = null;
+        friendIncomingInviteBox.style.display = "none";
+        friendInviteErr.textContent = "អ្នកផ្ញើសំណើបានបិទ ឬ Refresh — មិនអាចលេងបានទេ";
+        return;
+      }
+      await db.ref(`raceFriendInvites/${session.id}`).update({ status: "accepted" });
+      bind1v1Match(inv.matchKey, inv.fromId, inv.fromName, "friend");
+    });
+
+    declineFriendInviteBtn.addEventListener("click", async () => {
+      if (!pendingIncomingInvite) return;
+      await db.ref(`raceFriendInvites/${session.id}`).update({ status: "declined" });
+      pendingIncomingInvite = null;
+      friendIncomingInviteBox.style.display = "none";
+      friendInviteMsg.textContent = "បានបដិសេធសំណើលេង";
     });
 
     backFromFriendAddBtn.addEventListener("click", () => {
@@ -1250,7 +1428,7 @@
       inMatch = true;
       matchOver = false;
       lastFrameTime = performance.now();
-      setMyPresence(true);
+      heartbeatPresence();
 
       gMyLabel.textContent = `ពិន្ទុ ${session.name}`;
       gPeerLabel.textContent = `ពិន្ទុ ${peerInfo.name}`;
@@ -1278,12 +1456,11 @@
       }
     });
 
-    function finishMatchAndRecord() {
+    function finishMatchOutcome(iWon, reasonNote = "") {
       if (matchOver) return;
       matchOver = true;
       inMatch = false;
-      remainSec = 0;
-      gTimerEl.textContent = "0.0";
+      heartbeatPresence();
       gTapBtn.disabled = true;
       gLeaveNowBtn.style.display = "none";
 
@@ -1293,9 +1470,6 @@
       }
 
       const finalMe = Math.floor(myPts);
-      const finalPeer = Math.floor(peerPts);
-      const iWon = finalMe >= finalPeer;
-
       ensureStatRecord(session.id, session.name);
       cloudState.stats[session.id].points = (cloudState.stats[session.id].points || 0) + finalMe;
       if (iWon) {
@@ -1309,13 +1483,28 @@
 
       gEndBar.style.display = "block";
       gEndResult.style.color = iWon ? "#69f0ae" : "#ff8a80";
+      const notePrefix = reasonNote ? `${reasonNote} ` : "";
       gEndResult.textContent = iWon
-        ? `🏆 ${session.name} ឈ្នះ! (+${formatCompactNum(finalMe)} ពិន្ទុ • +1 ឈ្នះ)`
-        : `❌ ${session.name} ចាញ់! (+${formatCompactNum(finalMe)} ពិន្ទុ • +1 ចាញ់)`;
+        ? `${notePrefix}🏆 ${session.name} ឈ្នះ! (+${formatCompactNum(finalMe)} ពិន្ទុ • +1 ឈ្នះ)`
+        : `${notePrefix}❌ ${session.name} ចាញ់! (+${formatCompactNum(finalMe)} ពិន្ទុ • +1 ចាញ់)`;
+    }
+
+    function finishMatchByTime() {
+      remainSec = 0;
+      gTimerEl.textContent = "0.0";
+      const iWon = Math.floor(myPts) >= Math.floor(peerPts);
+      finishMatchOutcome(iWon, "");
     }
 
     gLeaveNowBtn.addEventListener("click", () => {
-      returnToLobbyClean();
+      if (inMatch && !matchOver) {
+        if (activeMatchRef) {
+          activeMatchRef.child(`players/${session.id}`).update({ leftEarly: true });
+        }
+        finishMatchOutcome(false, "ចេញភ្លាម!");
+      } else {
+        returnToLobbyClean();
+      }
     });
 
     gExitBtn.addEventListener("click", () => {
@@ -1340,7 +1529,7 @@
         remainSec = Math.max(0, remainSec - dt);
         gTimerEl.textContent = remainSec.toFixed(1);
         if (remainSec <= 0) {
-          finishMatchAndRecord();
+          finishMatchByTime();
         }
       }
 
@@ -1351,7 +1540,7 @@
     renderLeaderboards();
     renderPresenceList();
     if (session.loggedIn && session.name) {
-      setMyPresence(false);
+      heartbeatPresence();
       refreshHub();
       openScreen(lobbyHubScreen);
     } else {
