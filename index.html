@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ប្រណាំងចុចប៊ូតុងមូល — លេងប៉ះមនុស្សពិត (30s -> 0s)</title>
+  <title>ប្រណាំងចុចប៊ូតុងមូល — 1 vs 1 (30s -> 0s)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -45,7 +45,7 @@
       cursor: pointer;
       font-size: 13px;
     }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: #2979ff; color: #fff; }
     .btn-teal { background: #00bfa5; color: #081418; }
     .btn-amber { background: #f9a825; color: #111; }
@@ -162,7 +162,7 @@
   </style>
 </head>
 <body>
-  <!-- ១. ផ្ទាំងដំបូង៖ ឈ្មោះ + កូដដើម្បីចូល / មានតែប៊ូតុង «បង្កើតថ្មី» មួយ -->
+  <!-- ១. ផ្ទាំងចូលប្រើ Account -->
   <div class="box" id="authScreen">
     <h3 style="margin: 0 0 10px;">ចូលប្រើ Account</h3>
 
@@ -193,7 +193,7 @@
     <div class="err" id="authErr"></div>
   </div>
 
-  <!-- ២. ផ្ទាំង Lobby -->
+  <!-- ២. ផ្ទាំង Lobby (1 vs 1 ប៉ុណ្ណោះ) -->
   <div class="box" id="lobbyHubScreen" style="display: none;">
     <div class="top-bar">
       <div class="chip" id="hubUserChip">អ្នកលេង (ID-000000)</div>
@@ -204,41 +204,43 @@
       </div>
     </div>
 
-    <h3 style="margin: 0 0 8px;">Lobby ប្រណាំងចុចប៊ូតុងមូល</h3>
+    <h3 style="margin: 0 0 8px;">Lobby ប្រណាំង (1 vs 1 តែប៉ុណ្ណោះ)</h3>
     <div class="panel" id="hubStatusInfo"></div>
+    <div class="err" id="hubErrMsg"></div>
 
     <div class="mode-grid">
-      <button type="button" class="btn-primary" id="hubFindPlayerBtn">ស្វែងរកអ្នកលេង</button>
-      <button type="button" class="btn-teal" id="hubPlayFriendBtn">លេងជាមួយមិត្ត</button>
+      <button type="button" class="btn-primary" id="hubFind1v1Btn">ផ្គូផ្គង 1 vs 1</button>
+      <button type="button" class="btn-teal" id="hubFriend1v1Btn">លេង 1 vs 1 តាមកូដ</button>
     </div>
   </div>
 
-  <!-- ៣. ផ្ទាំងបន្ទប់លេងប៉ះមនុស្សពិត -->
+  <!-- ៣. ផ្ទាំងបន្ទប់ 1 vs 1 (បិទមិនឱ្យអ្នកទី 3 ចូលជ្រៀត ឬចូលពេលកំពុងប្រកួត) -->
   <div class="box" id="matchRoomScreen" style="display: none;">
-    <h3 style="margin: 0 0 8px;" id="matchRoomTitle">បន្ទប់លេងប៉ះមនុស្សពិត</h3>
+    <h3 style="margin: 0 0 8px;" id="matchRoomTitle">បន្ទប់ប្រកួត 1 vs 1</h3>
 
     <div class="id-box">
-      <span>កូដសាក់ (Match Code)៖</span>
+      <span>កូដបន្ទប់ (Match Code)៖</span>
       <span class="match-val" id="roomCodeTxt">MATCH-000000</span>
     </div>
 
     <div id="friendRoomControls">
-      <label class="field-label" for="roomCodeInput">បញ្ចូលកូដសាក់ ដើម្បីចូលជាមួយមិត្ត</label>
+      <label class="field-label" for="roomCodeInput">បញ្ចូលកូដបន្ទប់ 1 vs 1</label>
       <input type="text" class="text-input" id="roomCodeInput" placeholder="MATCH-XXXXXX" maxlength="20" />
       <div class="btn-row" style="margin-bottom: 10px;">
-        <button type="button" class="btn-dark" style="flex: 1;" id="newMatchCodeBtn">បង្កើតកូដសាក់ថ្មី</button>
-        <button type="button" class="btn-primary" style="flex: 1;" id="joinByMatchCodeBtn">ចូលតាមកូដសាក់</button>
+        <button type="button" class="btn-dark" style="flex: 1;" id="newMatchCodeBtn">បង្កើតកូដថ្មី</button>
+        <button type="button" class="btn-primary" style="flex: 1;" id="joinByMatchCodeBtn">ចូលតាមកូដ</button>
       </div>
     </div>
 
     <div class="panel" id="roomConsentPanel"></div>
+    <div class="err" id="roomErrMsg"></div>
 
     <div class="btn-row" style="margin-bottom: 10px;">
-      <button type="button" class="btn-primary" style="flex: 1;" id="agreeMeBtn">ខ្ញុំយល់ព្រម</button>
+      <button type="button" class="btn-primary" style="flex: 1;" id="agreeMeBtn" disabled>ខ្ញុំយល់ព្រម (រង់ចាំគូ 1 vs 1)</button>
     </div>
 
-    <button type="button" class="btn-teal" style="width: 100%; margin-bottom: 8px;" id="launchMatchBtn">
-      ចាប់ផ្តើមប្រកួតភ្លាម
+    <button type="button" class="btn-teal" style="width: 100%; margin-bottom: 8px;" id="launchMatchBtn" disabled>
+      ចាប់ផ្តើមប្រកួត 1 vs 1
     </button>
     <button type="button" class="btn-dark" style="width: 100%;" id="backToHubBtn">ត្រឡប់ទៅ Lobby</button>
   </div>
@@ -259,9 +261,9 @@
     </div>
   </div>
 
-  <!-- ៥. Profile អ្នកលេងជាមួយ -->
+  <!-- ៥. Profile គូប្រកួត -->
   <div class="box" id="peerProfScreen" style="display: none;">
-    <h3 style="margin: 0 0 10px;">Profile អ្នកលេងជាមួយ</h3>
+    <h3 style="margin: 0 0 10px;">Profile គូប្រកួត (1 vs 1)</h3>
     <div class="panel" id="peerProfCard"></div>
     <div class="msg" id="peerMedalStatus"></div>
     <div class="btn-row">
@@ -270,7 +272,7 @@
     </div>
   </div>
 
-  <!-- ៦. ផ្ទាំងប្រកួត 30.0s -> 0.0s (ចុចបានភ្លាមៗ មិនរង់ចាំ 1-2-3 + មានសំឡេងចុច) -->
+  <!-- ៦. ផ្ទាំងប្រកួត 1 vs 1 (30.0s -> 0.0s) -->
   <div class="box" id="liveGameScreen" style="display: none;">
     <div class="stats">
       <div class="stat-card">
@@ -292,7 +294,7 @@
     <div class="center-area">
       <button type="button" class="big-round-btn" id="gTapBtn">
         <span>ចុចបូកពិន្ទុ!</span>
-        <span class="btn-sub">លេងប៉ះមនុស្សពិត</span>
+        <span class="btn-sub">1 vs 1</span>
       </button>
     </div>
 
@@ -300,7 +302,7 @@
       <div class="result-txt" id="gEndResult"></div>
       <div class="end-two-btns">
         <button type="button" class="btn-red" id="gExitBtn">ចាកចេញ</button>
-        <button type="button" class="btn-teal" id="gContinueBtn">លេងបន្តទៀត</button>
+        <button type="button" class="btn-teal" id="gContinueBtn">លេងមួយវគ្គទៀត</button>
       </div>
     </div>
   </div>
@@ -350,8 +352,8 @@
 
     const DURATION_SEC = 30.0;
     const PTS_PER_CLICK = 2;
+    const MAX_PLAYERS_PER_MATCH = 2;
 
-    // សំឡេងចុច (Web Audio API) ដំណើរការភ្លាមៗពេលចុចប៊ូតុង
     let audioCtx = null;
     function playTapSound() {
       try {
@@ -474,8 +476,9 @@
     const hubPeerProfileBtn = document.getElementById("hubPeerProfileBtn");
     const hubSwitchAccBtn = document.getElementById("hubSwitchAccBtn");
     const hubStatusInfo = document.getElementById("hubStatusInfo");
-    const hubFindPlayerBtn = document.getElementById("hubFindPlayerBtn");
-    const hubPlayFriendBtn = document.getElementById("hubPlayFriendBtn");
+    const hubErrMsg = document.getElementById("hubErrMsg");
+    const hubFind1v1Btn = document.getElementById("hubFind1v1Btn");
+    const hubFriend1v1Btn = document.getElementById("hubFriend1v1Btn");
 
     const matchRoomTitle = document.getElementById("matchRoomTitle");
     const roomCodeTxt = document.getElementById("roomCodeTxt");
@@ -484,6 +487,7 @@
     const newMatchCodeBtn = document.getElementById("newMatchCodeBtn");
     const joinByMatchCodeBtn = document.getElementById("joinByMatchCodeBtn");
     const roomConsentPanel = document.getElementById("roomConsentPanel");
+    const roomErrMsg = document.getElementById("roomErrMsg");
     const agreeMeBtn = document.getElementById("agreeMeBtn");
     const launchMatchBtn = document.getElementById("launchMatchBtn");
     const backToHubBtn = document.getElementById("backToHubBtn");
@@ -516,10 +520,11 @@
     const lbLosses = document.getElementById("lbLosses");
 
     let roomCode = makeMatchCode();
-    let isRematchLobby = false;
+    let isFriendMode = false;
     let peerInfo = { id: "", name: "" };
     let meAgreed = false;
     let peerAgreed = false;
+    let roomBlocked = false;
 
     let myPts = 0;
     let peerPts = 0;
@@ -530,11 +535,12 @@
     let activeRoomRef = null;
 
     function refreshHub() {
+      hubErrMsg.textContent = "";
       hubUserChip.textContent = `${session.name} (${session.id})`;
       hubStatusInfo.innerHTML = `
         <div><strong>អ្នកលេង៖</strong> ${session.name}</div>
         <div><strong>ID៖</strong> <span class="id-val">${session.id}</span></div>
-        <div><strong>របៀប៖</strong> លេងប៉ះមនុស្សពិត (30.0s -> 0.0s • ចុចបានភ្លាមៗ + មានសំឡេង)</div>
+        <div><strong>ទម្រង់ប្រកួត៖</strong> 1 vs 1 តែប៉ុណ្ណោះ (បិទមិនឱ្យជ្រៀត ឬចូលពេលកំពុងលេង)</div>
       `;
       renderLeaderboards();
     }
@@ -648,6 +654,7 @@
 
     hubSwitchAccBtn.addEventListener("click", () => {
       if (inMatch) return;
+      cleanupRoomListener(false);
       session.loggedIn = false;
       persistSession();
       loginCodeInput.value = "";
@@ -689,7 +696,7 @@
     function renderPeerProfile() {
       peerMedalStatus.textContent = "";
       if (!peerInfo.id) {
-        peerProfCard.innerHTML = `<div>មិនទាន់មានអ្នកលេងជាមួយនៅឡើយទេ</div>`;
+        peerProfCard.innerHTML = `<div>មិនទាន់មានគូប្រកួត 1 vs 1 នៅឡើយទេ</div>`;
         sendDailyMedalBtn.disabled = true;
         return;
       }
@@ -742,24 +749,88 @@
       openScreen(lobbyHubScreen);
     });
 
-    function attachRoom(code) {
+    function cleanupRoomListener(removeSelf = true) {
+      if (activeRoomRef) {
+        if (removeSelf && !roomBlocked) {
+          activeRoomRef.child(`players/${session.id}`).remove();
+        }
+        activeRoomRef.off();
+        activeRoomRef = null;
+      }
+    }
+
+    // ស្វែងរកបន្ទប់ 1 vs 1 ដែលមានអ្នកលេង 1 នាក់ និងមិនទាន់កំពុងលេង
+    async function findOrCreate1v1Room() {
+      if (!db) return null;
+      const snap = await db.ref("raceRooms").once("value");
+      const allRooms = snap.val() || {};
+
+      for (const [code, room] of Object.entries(allRooms)) {
+        if (!room || room.isPrivate || room.status === "playing") continue;
+        const players = Object.values(room.players || {});
+        if (players.length === 1 && players[0].id !== session.id) {
+          return code;
+        }
+      }
+      return makeMatchCode();
+    }
+
+    function attach1v1Room(code, isPrivate = false) {
       if (!db) return;
-      if (activeRoomRef) activeRoomRef.off();
+      cleanupRoomListener(true);
+      roomBlocked = false;
+      roomErrMsg.textContent = "";
       activeRoomRef = db.ref(`raceRooms/${code}`);
 
-      activeRoomRef.child(`players/${session.id}`).set({
-        id: session.id,
-        name: session.name,
-        score: 0,
-        ready: false
+      activeRoomRef.once("value", (initSnap) => {
+        const currentRoom = initSnap.val() || {};
+        const existingPlayers = Object.values(currentRoom.players || {});
+        const alreadyIn = existingPlayers.some((p) => p.id === session.id);
+
+        if (!alreadyIn && (existingPlayers.length >= MAX_PLAYERS_PER_MATCH || currentRoom.status === "playing")) {
+          roomBlocked = true;
+          roomErrMsg.textContent = currentRoom.status === "playing"
+            ? "បន្ទប់នេះកំពុងប្រកួត — មិនអាចចូលជ្រៀត ឬបន្តពីក្រោយបានទេ។"
+            : "បន្ទប់ 1 vs 1 នេះមានអ្នកលេងគ្រប់ ២ នាក់រួចហើយ — មិនអាចចូលជ្រៀតបានទេ។";
+          agreeMeBtn.disabled = true;
+          launchMatchBtn.disabled = true;
+          return;
+        }
+
+        const updates = {
+          [`players/${session.id}`]: {
+            id: session.id,
+            name: session.name,
+            score: 0,
+            ready: false
+          }
+        };
+        if (isPrivate && !currentRoom.isPrivate) {
+          updates.isPrivate = true;
+        }
+        if (!currentRoom.status) {
+          updates.status = "waiting";
+        }
+        activeRoomRef.update(updates);
       });
 
       activeRoomRef.on("value", (snap) => {
+        if (roomBlocked) return;
         const room = snap.val();
         if (!room) return;
 
-        const players = room.players || {};
-        const others = Object.values(players).filter((p) => p.id !== session.id);
+        const playersObj = room.players || {};
+        const mine = playersObj[session.id];
+        const others = Object.values(playersObj).filter((p) => p.id !== session.id);
+
+        // ប្រសិនបើអ្នកលេងទី 3 ចូលជ្រៀតចូលមកក្នុងបន្ទប់ដែលមាន 2 នាក់ ឬកំពុងលេង ឱ្យច្រានចេញភ្លាម
+        if (!mine && (Object.keys(playersObj).length >= MAX_PLAYERS_PER_MATCH || room.status === "playing")) {
+          roomBlocked = true;
+          roomErrMsg.textContent = "បន្ទប់នេះកំពុងប្រកួត ឬពេញ 1 vs 1 រួចហើយ — មិនអាចចូលបានទេ។";
+          agreeMeBtn.disabled = true;
+          launchMatchBtn.disabled = true;
+          return;
+        }
 
         if (others.length > 0) {
           peerInfo = { id: others[0].id, name: others[0].name };
@@ -771,12 +842,11 @@
           peerPts = 0;
         }
 
-        const mine = players[session.id];
         meAgreed = mine ? !!mine.ready : false;
+        updateRoom1v1UI();
 
-        updateRoomConsentUI();
-
-        if (room.status === "playing" && !inMatch && !matchOver) {
+        const hasFull1v1 = Boolean(peerInfo.id);
+        if (room.status === "playing" && hasFull1v1 && !inMatch && !matchOver) {
           startLiveGame();
         }
         if (inMatch) {
@@ -785,84 +855,111 @@
       });
     }
 
-    function updateRoomConsentUI() {
+    function updateRoom1v1UI() {
       roomCodeTxt.textContent = roomCode;
-      const peerLine = peerInfo.id
+      const hasPeer = Boolean(peerInfo.id);
+
+      const peerLine = hasPeer
         ? `${peerInfo.name} (${peerInfo.id}) — ${peerAgreed ? '<span class="ok">✓ យល់ព្រមហើយ</span>' : '<span class="wait">⏳ មិនទាន់យល់ព្រម</span>'}`
-        : `<span class="wait">⏳ កំពុងរង់ចាំមនុស្សពិតចូលបន្ទប់...</span>`;
+        : `<span class="wait">⏳ កំពុងរង់ចាំគូប្រកួត 1 vs 1 ចូលបន្ទប់...</span>`;
 
       roomConsentPanel.innerHTML = `
         <div><strong>អ្នក (${session.name} • ${session.id})៖</strong> ${meAgreed ? '<span class="ok">✓ យល់ព្រមហើយ</span>' : '<span class="wait">⏳ មិនទាន់យល់ព្រម</span>'}</div>
-        <div><strong>គូប្រកួត៖</strong> ${peerLine}</div>
+        <div><strong>គូប្រកួត (1 vs 1)៖</strong> ${peerLine}</div>
       `;
 
-      agreeMeBtn.textContent = meAgreed ? "✓ ខ្ញុំយល់ព្រមហើយ (ចុចបោះបង់)" : "ខ្ញុំយល់ព្រម";
-      launchMatchBtn.disabled = false;
-      launchMatchBtn.textContent = "ចាប់ផ្តើមប្រកួតភ្លាម";
-    }
-
-    function openMatchRoom(mode, customCode = "") {
-      if (!hasFirebase) {
-        hubStatusInfo.innerHTML = `<span style="color:#ff8a80;">មិនទាន់ភ្ជាប់ Firebase Database</span>`;
-        return;
+      agreeMeBtn.disabled = !hasPeer || roomBlocked;
+      if (!hasPeer) {
+        agreeMeBtn.textContent = "ខ្ញុំយល់ព្រម (រង់ចាំគូ 1 vs 1)";
+      } else {
+        agreeMeBtn.textContent = meAgreed ? "✓ ខ្ញុំយល់ព្រមហើយ (ចុចបោះបង់)" : "ខ្ញុំយល់ព្រម";
       }
 
-      isRematchLobby = mode === "rematch";
-      friendRoomControls.style.display = isRematchLobby ? "none" : "block";
-      matchRoomTitle.textContent = isRematchLobby
-        ? "លេងបន្តទៀត"
-        : (mode === "quick" ? "ស្វែងរកអ្នកលេង" : "លេងជាមួយមិត្ត (កូដសាក់)");
+      const canStart1v1 = hasPeer && meAgreed && peerAgreed && !roomBlocked;
+      launchMatchBtn.disabled = !canStart1v1;
+      launchMatchBtn.textContent = canStart1v1
+        ? "ចាប់ផ្តើមប្រកួត 1 vs 1"
+        : "ចាប់ផ្តើមប្រកួត 1 vs 1 (ត្រូវមានគូ & ព្រមទាំងពីរ)";
+    }
 
-      roomCode = customCode || (mode === "quick" ? "PUBLIC_REAL_ROOM" : makeMatchCode());
+    async function openFriend1v1Room(customCode = "") {
+      if (!hasFirebase) {
+        hubErrMsg.textContent = "មិនទាន់ភ្ជាប់ Firebase Database";
+        return;
+      }
+      isFriendMode = true;
+      friendRoomControls.style.display = "block";
+      matchRoomTitle.textContent = "លេង 1 vs 1 តាមកូដ";
+      roomCode = customCode || makeMatchCode();
       roomCodeInput.value = roomCode;
       meAgreed = false;
       peerAgreed = false;
       matchOver = false;
 
-      attachRoom(roomCode);
-      updateRoomConsentUI();
+      attach1v1Room(roomCode, true);
+      updateRoom1v1UI();
       openScreen(matchRoomScreen);
     }
 
-    hubFindPlayerBtn.addEventListener("click", () => openMatchRoom("quick", "PUBLIC_REAL_ROOM"));
-    hubPlayFriendBtn.addEventListener("click", () => openMatchRoom("friend", roomCode));
+    hubFind1v1Btn.addEventListener("click", async () => {
+      if (!hasFirebase) {
+        hubErrMsg.textContent = "មិនទាន់ភ្ជាប់ Firebase Database";
+        return;
+      }
+      hubFind1v1Btn.disabled = true;
+      hubErrMsg.textContent = "";
+      try {
+        const matchedCode = await findOrCreate1v1Room();
+        isFriendMode = false;
+        friendRoomControls.style.display = "none";
+        matchRoomTitle.textContent = "ផ្គូផ្គង 1 vs 1";
+        roomCode = matchedCode || makeMatchCode();
+        meAgreed = false;
+        peerAgreed = false;
+        matchOver = false;
+
+        attach1v1Room(roomCode, false);
+        updateRoom1v1UI();
+        openScreen(matchRoomScreen);
+      } finally {
+        hubFind1v1Btn.disabled = false;
+      }
+    });
+
+    hubFriend1v1Btn.addEventListener("click", () => {
+      openFriend1v1Room(makeMatchCode());
+    });
 
     newMatchCodeBtn.addEventListener("click", () => {
-      roomCode = makeMatchCode();
-      roomCodeInput.value = roomCode;
-      openMatchRoom("friend", roomCode);
+      openFriend1v1Room(makeMatchCode());
     });
 
     joinByMatchCodeBtn.addEventListener("click", () => {
       const enteredCode = roomCodeInput.value.trim().toUpperCase();
       if (!enteredCode) return;
-      openMatchRoom("friend", enteredCode);
+      openFriend1v1Room(enteredCode);
     });
 
     agreeMeBtn.addEventListener("click", () => {
-      if (!activeRoomRef) return;
+      if (!activeRoomRef || !peerInfo.id || roomBlocked) return;
       meAgreed = !meAgreed;
       activeRoomRef.child(`players/${session.id}/ready`).set(meAgreed);
     });
 
     launchMatchBtn.addEventListener("click", () => {
-      if (activeRoomRef) {
-        activeRoomRef.update({ status: "playing", startedAt: Date.now() });
-      }
+      if (!activeRoomRef || !peerInfo.id || !meAgreed || !peerAgreed || roomBlocked) return;
+      activeRoomRef.update({ status: "playing", startedAt: Date.now() });
       startLiveGame();
     });
 
     backToHubBtn.addEventListener("click", () => {
-      if (activeRoomRef) {
-        activeRoomRef.child(`players/${session.id}`).remove();
-        activeRoomRef.off();
-        activeRoomRef = null;
-      }
+      cleanupRoomListener(true);
       refreshHub();
       openScreen(lobbyHubScreen);
     });
 
     function startLiveGame() {
+      if (!peerInfo.id) return;
       myPts = 0;
       peerPts = 0;
       remainSec = DURATION_SEC;
@@ -871,7 +968,7 @@
       lastFrameTime = performance.now();
 
       gMyLabel.textContent = `ពិន្ទុ ${session.name}`;
-      gPeerLabel.textContent = `ពិន្ទុ ${peerInfo.name || "គូប្រកួត"}`;
+      gPeerLabel.textContent = `ពិន្ទុ ${peerInfo.name}`;
       gMyScoreEl.textContent = "0";
       gPeerScoreEl.textContent = "0";
       gTimerEl.textContent = DURATION_SEC.toFixed(1);
@@ -906,28 +1003,20 @@
       if (activeRoomRef) {
         activeRoomRef.update({ status: "finished" });
         activeRoomRef.child(`players/${session.id}/ready`).set(false);
+        activeRoomRef.child(`players/${session.id}/score`).set(0);
       }
 
       const finalMe = Math.floor(myPts);
       const finalPeer = Math.floor(peerPts);
       const iWon = finalMe >= finalPeer;
 
+      // បូកពិន្ទុ និងឈ្នះ/ចាញ់ តែសម្រាប់ Account ខ្លួនឯងប៉ុណ្ណោះ (មិនបូកជាន់គ្នា)
       ensureStatRecord(session.id, session.name);
       cloudState.stats[session.id].points = (cloudState.stats[session.id].points || 0) + finalMe;
       if (iWon) {
         cloudState.stats[session.id].wins = (cloudState.stats[session.id].wins || 0) + 1;
       } else {
         cloudState.stats[session.id].losses = (cloudState.stats[session.id].losses || 0) + 1;
-      }
-
-      if (peerInfo.id) {
-        ensureStatRecord(peerInfo.id, peerInfo.name);
-        cloudState.stats[peerInfo.id].points = (cloudState.stats[peerInfo.id].points || 0) + finalPeer;
-        if (!iWon) {
-          cloudState.stats[peerInfo.id].wins = (cloudState.stats[peerInfo.id].wins || 0) + 1;
-        } else {
-          cloudState.stats[peerInfo.id].losses = (cloudState.stats[peerInfo.id].losses || 0) + 1;
-        }
       }
 
       syncCloud();
@@ -942,17 +1031,34 @@
 
     gExitBtn.addEventListener("click", () => {
       inMatch = false;
-      if (activeRoomRef) {
-        activeRoomRef.child(`players/${session.id}`).remove();
-        activeRoomRef.off();
-        activeRoomRef = null;
-      }
+      matchOver = false;
+      cleanupRoomListener(true);
       refreshHub();
       openScreen(lobbyHubScreen);
     });
 
     gContinueBtn.addEventListener("click", () => {
-      openMatchRoom("rematch", roomCode);
+      if (!peerInfo.id) {
+        roomErrMsg.textContent = "គូប្រកួតបានចាកចេញពីបន្ទប់ 1 vs 1 ហើយ។";
+        friendRoomControls.style.display = isFriendMode ? "block" : "none";
+        meAgreed = false;
+        peerAgreed = false;
+        matchOver = false;
+        updateRoom1v1UI();
+        openScreen(matchRoomScreen);
+        return;
+      }
+      meAgreed = false;
+      peerAgreed = false;
+      matchOver = false;
+      if (activeRoomRef) {
+        activeRoomRef.update({ status: "waiting" });
+        activeRoomRef.child(`players/${session.id}`).update({ ready: false, score: 0 });
+      }
+      friendRoomControls.style.display = "none";
+      matchRoomTitle.textContent = "លេងមួយវគ្គទៀត (1 vs 1)";
+      updateRoom1v1UI();
+      openScreen(matchRoomScreen);
     });
 
     function gameLoop(now) {
