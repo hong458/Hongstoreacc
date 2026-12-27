@@ -90,10 +90,10 @@
     .id-val { color: #69f0ae; font-family: monospace; font-weight: bold; font-size: 14px; }
     .search-ticker {
       font-family: monospace;
-      font-size: 20px;
+      font-size: 22px;
       font-weight: bold;
       color: #ffd54f;
-      letter-spacing: 1px;
+      letter-spacing: 2px;
       margin: 6px 0;
     }
 
@@ -267,7 +267,7 @@
     <div class="err" id="hubErrMsg"></div>
 
     <div class="mode-grid">
-      <button type="button" class="btn-primary" id="hubAutoPublicBtn">Start / ស្វែងរកគូ</button>
+      <button type="button" class="btn-primary" id="hubAutoPublicBtn">ផ្តើមលេង (ស្វែងរកគូ)</button>
       <button type="button" class="btn-teal" id="hubOpenAddIdBtn">Add ID រកមិត្តលេង</button>
     </div>
 
@@ -277,7 +277,7 @@
     </div>
   </div>
 
-  <!-- ៣ក. ផ្ទាំង Start / ស្វែងរកគូ (លេខឡើងរហូត 1234567... រង់ចាំគូស្វែងរកពិត និងមិនប៉ះពាល់អ្នកកំពុងលេង) -->
+  <!-- ៣ក. ផ្ទាំងស្វែងរកគូ (123456 ទៅមុខ មកក្រោយវិញ រង់ចាំគូស្វែងរកពិត និងចូលដំណើរគ្នា) -->
   <div class="box" id="publicQueueScreen" style="display: none;">
     <h3 style="margin: 0 0 8px;">កំពុងស្វែងរកគូប្រកួត (1 vs 1)</h3>
     <div class="id-box">
@@ -288,14 +288,14 @@
     <div class="panel" id="pubQueueStatus">
       <div><strong>លេខស្វែងរក៖</strong></div>
       <div class="search-ticker" id="searchCounterNum">1</div>
-      <div class="wait">⏳ រង់ចាំ Account មួយទៀតចុចស្វែងរកដែរ (បើគេកំពុងប្រកួត នឹងរង់ចាំគេប្រកួតចប់សិន និងមិនប៉ះពាល់ការលេងរបស់គេឡើយ)</div>
+      <div class="wait">⏳ រង់ចាំ Account មួយទៀតចុចស្វែងរកដែរ — ពេលរកឃើញនឹងចូលលេងដំណើរគ្នាទាំងពីរ (មិនប៉ះពាល់អ្នកកំពុងលេងឡើយ)</div>
     </div>
     <div class="err" id="pubQueueErr"></div>
 
     <button type="button" class="btn-red" style="width: 100%;" id="cancelPublicQueueBtn">ចេញពីការលេង</button>
   </div>
 
-  <!-- ៣ខ. ផ្ទាំង Add ID រកមិត្តលេង (ត្រូវផ្ញើសំណើទៅគេ & គេយល់ព្រមទើបបើកប៊ូតុងលេង; បើគេបិទ ឬ Refresh នឹងលេងមិនបានទេ) -->
+  <!-- ៣ខ. ផ្ទាំង Add ID រកមិត្តលេង -->
   <div class="box" id="addFriendIdScreen" style="display: none;">
     <h3 style="margin: 0 0 8px;">Add ID រកមិត្តលេង (1 vs 1)</h3>
     <div class="id-box">
@@ -317,7 +317,7 @@
     <div class="panel" id="friendIncomingInviteBox" style="display: none; border: 1px solid rgba(0, 191, 165, 0.5);">
       <div id="friendIncomingText"></div>
       <div class="btn-row" style="margin-top: 8px;">
-        <button type="button" class="btn-teal" style="flex: 1;" id="acceptFriendInviteBtn">យល់ព្រមបើកប៊ូតុងលេង</button>
+        <button type="button" class="btn-teal" style="flex: 1;" id="acceptFriendInviteBtn">យល់ព្រម & ចូលលេងដំណើរគ្នា</button>
         <button type="button" class="btn-red" style="flex: 1;" id="declineFriendInviteBtn">បដិសេធ</button>
       </div>
     </div>
@@ -328,23 +328,7 @@
     <button type="button" class="btn-red" style="width: 100%;" id="backFromFriendAddBtn">ចេញពីការលេង</button>
   </div>
 
-  <!-- ៤. ផ្ទាំងត្រៀម / កំណត់ម៉ោងមុនចាប់ផ្តើមចុច (1 vs 1) -->
-  <div class="box" id="preMatchSetupScreen" style="display: none;">
-    <h3 style="margin: 0 0 8px;">ត្រៀមប្រកួត 1 vs 1</h3>
-    <div class="panel" id="preMatchInfoPanel"></div>
-
-    <div class="panel">
-      <div><strong>កំណត់រយៈពេលលេង៖</strong> <span class="ok">30 វិនាទី (30.0s -> 0.0s)</span></div>
-      <div style="font-size: 12px; color: #9ab0d6;">ចុចប៊ូតុង «កំណត់ 30s & ចាប់ផ្តើមប្រកួត» ដើម្បីចាប់ផ្តើមរាប់ម៉ោង និងបូកពិន្ទុ។</div>
-    </div>
-
-    <button type="button" class="btn-teal" style="width: 100%; margin-bottom: 8px;" id="confirmDurationStartBtn">
-      កំណត់ 30s & ចាប់ផ្តើមប្រកួត
-    </button>
-    <button type="button" class="btn-red" style="width: 100%;" id="cancelPreMatchBtn">ចេញពីការលេង</button>
-  </div>
-
-  <!-- ៥. Profile ខ្លួនឯង -->
+  <!-- ៤. Profile ខ្លួនឯង -->
   <div class="box" id="myProfScreen" style="display: none;">
     <h3 style="margin: 0 0 10px;">Profile របស់ខ្ញុំ</h3>
     <div class="panel">
@@ -367,7 +351,7 @@
     </div>
   </div>
 
-  <!-- ៦. ស្វែងរក Profile Account & ឱ្យមេដៃ -->
+  <!-- ៥. ស្វែងរក Profile Account & ឱ្យមេដៃ -->
   <div class="box" id="searchMedalScreen" style="display: none;">
     <h3 style="margin: 0 0 10px;">ស្វែងរក Profile & ឱ្យមេដៃ</h3>
 
@@ -390,7 +374,7 @@
     </button>
   </div>
 
-  <!-- ៧. ផ្ទាំងប្រកួត 1 vs 1 (30.0s -> 0.0s) -->
+  <!-- ៦. ផ្ទាំងប្រកួត 1 vs 1 (30.0s -> 0.0s ចូលដំណើរគ្នាទាំងពីរ) -->
   <div class="box" id="liveGameScreen" style="display: none;">
     <div class="stats">
       <div class="stat-card">
@@ -429,7 +413,7 @@
     </div>
   </div>
 
-  <!-- ៨. តារាងចំណាត់ថ្នាក់បែកជា ៣ (កំណត់ឃើញត្រឹម ៥០ នាក់) -->
+  <!-- ៧. តារាងចំណាត់ថ្នាក់បែកជា ៣ (កំណត់ឃើញត្រឹម ៥០ នាក់) -->
   <div class="boards-grid">
     <div class="board-card">
       <h4 class="board-title title-pts">១. តារាងពិន្ទុសរុប (Top 50 Points)</h4>
@@ -562,7 +546,8 @@
     let remainSec = DURATION_SEC;
     let inMatch = false;
     let matchOver = false;
-    let matchStartedByTimerBtn = false;
+    let matchStarted = false;
+    let matchStartedAt = 0;
     let lastFrameTime = performance.now();
 
     function heartbeatPresence() {
@@ -646,7 +631,6 @@
     const lobbyHubScreen = document.getElementById("lobbyHubScreen");
     const publicQueueScreen = document.getElementById("publicQueueScreen");
     const addFriendIdScreen = document.getElementById("addFriendIdScreen");
-    const preMatchSetupScreen = document.getElementById("preMatchSetupScreen");
     const myProfScreen = document.getElementById("myProfScreen");
     const searchMedalScreen = document.getElementById("searchMedalScreen");
     const liveGameScreen = document.getElementById("liveGameScreen");
@@ -657,7 +641,6 @@
         lobbyHubScreen,
         publicQueueScreen,
         addFriendIdScreen,
-        preMatchSetupScreen,
         myProfScreen,
         searchMedalScreen,
         liveGameScreen
@@ -703,10 +686,6 @@
     const friendInviteErr = document.getElementById("friendInviteErr");
     const backFromFriendAddBtn = document.getElementById("backFromFriendAddBtn");
 
-    const preMatchInfoPanel = document.getElementById("preMatchInfoPanel");
-    const confirmDurationStartBtn = document.getElementById("confirmDurationStartBtn");
-    const cancelPreMatchBtn = document.getElementById("cancelPreMatchBtn");
-
     const profDisplayName = document.getElementById("profDisplayName");
     const profDisplayId = document.getElementById("profDisplayId");
     const profTotalMedals = document.getElementById("profTotalMedals");
@@ -745,7 +724,10 @@
     let queueRef = null;
     let pairListenerRef = null;
     let searchTickerInterval = null;
-    let searchStepCount = 1;
+    // លេខ 123456 ទៅមុខ មកក្រោយវិញ
+    const PING_PONG_SEQ = ["1", "12", "123", "1234", "12345", "123456", "12345", "1234", "123", "12"];
+    let pingPongIdx = 0;
+
     let friendInvitesRef = null;
     let friendAcceptedWatchRef = null;
     let sentInviteTargetId = "";
@@ -760,7 +742,7 @@
       hubStatusInfo.innerHTML = `
         <div><strong>អ្នកលេង៖</strong> ${session.name}</div>
         <div><strong>ID៖</strong> <span class="id-val">${session.id}</span></div>
-        <div><strong>របៀបលេង 1 vs 1៖</strong> ស្វែងរកគូពិត ឬ Add ID រង់ចាំយល់ព្រមមុនបើកប៊ូតុងលេង</div>
+        <div><strong>របៀបលេង 1 vs 1៖</strong> ចូលលេងដំណើរគ្នាទាំងពីរស្របគ្នា</div>
       `;
       renderLeaderboards();
       renderPresenceList();
@@ -791,7 +773,8 @@
     function stopAllListenersAndLeave() {
       inMatch = false;
       matchOver = false;
-      matchStartedByTimerBtn = false;
+      matchStarted = false;
+      matchStartedAt = 0;
       pendingIncomingInvite = null;
 
       if (searchTickerInterval) {
@@ -832,7 +815,6 @@
       heartbeatPresence();
     }
 
-    // បើបិទទំព័រ ឬ Refresh -> លុបការស្វែងរក & សំណើ Add ID ភ្លាម មិនឱ្យលេងបានទេ
     window.addEventListener("beforeunload", () => {
       if (!db || !session.id) return;
       db.ref(`racePublicQueue/${session.id}`).remove();
@@ -1114,8 +1096,11 @@
       openScreen(lobbyHubScreen);
     });
 
-    function bind1v1Match(matchKey, opponentId, opponentName, modeType) {
-      if (!db || inMatch) return;
+    // ចូលប្រកួតដំណើរគ្នាទាំងពីរស្របគ្នាតែម្តង (ប្រើ startedAt ពី Firebase)
+    function startSynchronizedMatch(matchKey, opponentId, opponentName, modeType, forcedStartAt = null) {
+      if (!db || matchStarted || matchOver) return;
+      matchStarted = true;
+
       if (searchTickerInterval) {
         clearInterval(searchTickerInterval);
         searchTickerInterval = null;
@@ -1142,11 +1127,21 @@
       activeMatchKey = matchKey;
       currentModeType = modeType;
       peerInfo = { id: opponentId, name: opponentName };
+      myPts = 0;
+      peerPts = 0;
+      inMatch = true;
       matchOver = false;
-      matchStartedByTimerBtn = false;
+      heartbeatPresence();
+
+      const startAt = forcedStartAt || Date.now();
+      matchStartedAt = startAt;
 
       const matchRef = db.ref(`raceActiveMatches/${matchKey}`);
       activeMatchRef = matchRef;
+
+      if (forcedStartAt) {
+        matchRef.update({ status: "playing", startedAt: startAt, durationSec: DURATION_SEC });
+      }
 
       matchRef.child(`players/${session.id}`).set({
         id: session.id,
@@ -1156,20 +1151,27 @@
       });
       matchRef.child(`players/${session.id}`).onDisconnect().update({ leftEarly: true });
 
-      preMatchInfoPanel.innerHTML = `
-        <div><strong>របៀប៖</strong> ${modeType === "public" ? "Public 1 vs 1" : "Add ID មិត្តភក្តិ 1 vs 1"}</div>
-        <div><strong>អ្នក៖</strong> ${session.name} (${session.id})</div>
-        <div><strong>គូប្រកួត៖</strong> ${opponentName} (${opponentId})</div>
-      `;
-      openScreen(preMatchSetupScreen);
+      gMyLabel.textContent = `ពិន្ទុ ${session.name}`;
+      gPeerLabel.textContent = `ពិន្ទុ ${peerInfo.name}`;
+      gMyScoreEl.textContent = "0";
+      gPeerScoreEl.textContent = "0";
+      gTimerEl.textContent = DURATION_SEC.toFixed(1);
+      gTapBtn.disabled = false;
+      gLeaveNowBtn.style.display = "inline-block";
+      gEndBar.style.display = "none";
+      openScreen(liveGameScreen);
 
       matchRef.on("value", (snap) => {
         const data = snap.val();
         if (!data) return;
+        if (data.startedAt) {
+          matchStartedAt = Number(data.startedAt);
+        }
         const players = data.players || {};
         const other = Object.values(players).find((p) => p.id !== session.id);
         if (other) {
           peerInfo = { id: other.id, name: other.name };
+          gPeerLabel.textContent = `ពិន្ទុ ${peerInfo.name}`;
           peerPts = Number(other.score || 0);
           if (inMatch) {
             gPeerScoreEl.textContent = formatCompactNum(peerPts);
@@ -1178,13 +1180,10 @@
             }
           }
         }
-        if (data.status === "playing" && !inMatch && !matchOver && matchStartedByTimerBtn) {
-          beginCountingAndTapping();
-        }
       });
     }
 
-    // ស្វែងរកគូ៖ លេខរត់ឡើងរហូត 1234567... រង់ចាំគូស្វែងរកពិត និងមិនប៉ះពាល់អ្នកកំពុងលេង
+    // ផ្តើមលេង (ស្វែងរកគូ)៖ លេខ 123456 ទៅមុខ មកក្រោយវិញ + ចូលដំណើរគ្នាទាំងពីរស្របគ្នា
     hubAutoPublicBtn.addEventListener("click", async () => {
       if (!hasFirebase) {
         hubErrMsg.textContent = "មិនទាន់ភ្ជាប់ Firebase Database";
@@ -1193,16 +1192,15 @@
       stopAllListenersAndLeave();
       pubMyIdTxt.textContent = session.id;
       pubQueueErr.textContent = "";
-      searchStepCount = 1;
-      searchCounterNum.textContent = String(searchStepCount);
+      pingPongIdx = 0;
+      searchCounterNum.textContent = PING_PONG_SEQ[pingPongIdx];
       openScreen(publicQueueScreen);
 
       if (searchTickerInterval) clearInterval(searchTickerInterval);
       searchTickerInterval = setInterval(() => {
-        searchStepCount = searchStepCount * 10 + ((searchStepCount % 9) + 1);
-        if (searchStepCount > 9007199254740990) searchStepCount = 1;
-        searchCounterNum.textContent = String(searchStepCount);
-      }, 220);
+        pingPongIdx = (pingPongIdx + 1) % PING_PONG_SEQ.length;
+        searchCounterNum.textContent = PING_PONG_SEQ[pingPongIdx];
+      }, 160);
 
       queueRef = db.ref("racePublicQueue");
       await queueRef.child(session.id).set({
@@ -1221,12 +1219,18 @@
           pairListenerRef = null;
           refCopy.off();
           await refCopy.remove();
-          bind1v1Match(pairData.matchKey, pairData.peerId, pairData.peerName, "public");
+          startSynchronizedMatch(
+            pairData.matchKey,
+            pairData.peerId,
+            pairData.peerName,
+            "public",
+            Number(pairData.startedAt) || Date.now()
+          );
         }
       });
 
       const tryMatchSearchingPeers = async () => {
-        if (!queueRef || inMatch || matchOver) return;
+        if (!queueRef || matchStarted || matchOver) return;
         const snap = await queueRef.once("value");
         const waitingList = snap.val() || {};
         const candidate = Object.values(waitingList).find((item) => {
@@ -1237,15 +1241,17 @@
         });
         if (candidate) {
           const pairKey = [session.id, candidate.id].sort().join("_");
+          const syncStartAt = Date.now();
           await queueRef.child(session.id).remove();
           await queueRef.child(candidate.id).remove();
           await db.ref(`racePublicPair/${candidate.id}`).set({
             matchKey: pairKey,
             peerId: session.id,
             peerName: session.name,
-            createdAt: Date.now()
+            startedAt: syncStartAt,
+            createdAt: syncStartAt
           });
-          bind1v1Match(pairKey, candidate.id, candidate.name, "public");
+          startSynchronizedMatch(pairKey, candidate.id, candidate.name, "public", syncStartAt);
         }
       };
 
@@ -1257,7 +1263,6 @@
       returnToLobbyClean();
     });
 
-    // Add ID រកមិត្តលេង៖ ត្រូវ Send ទៅគេ & គេចុចយល់ព្រមទើបបើកប៊ូតុងលេង; បើគេបិទ ឬ Refresh នឹងលេងមិនបានទេ
     hubOpenAddIdBtn.addEventListener("click", () => {
       if (!hasFirebase) {
         hubErrMsg.textContent = "មិនទាន់ភ្ជាប់ Firebase Database";
@@ -1314,7 +1319,6 @@
         return;
       }
 
-      // ពិនិត្យមើលថាគេកំពុង Online លើ Web ឬទេ (បើគេបិទ ឬ Refresh នឹងលេងមិនបានទេ)
       const targetPresence = presenceMap?.[foundAcc.id];
       if (!isEntryOnline(targetPresence)) {
         friendTargetPreview.innerHTML = `<div><strong>${foundAcc.name} (${foundAcc.id})៖</strong> <span class="badge-red">កំពុងបិទ / Refresh</span></div>`;
@@ -1322,7 +1326,6 @@
         return;
       }
 
-      // បើគេកំពុងប្រកួត នឹងរង់ចាំគេប្រកួតចប់សិន មិនប៉ះពាល់ការលេងរបស់គេ
       if (targetPresence.inMatch) {
         friendTargetPreview.innerHTML = `<div><strong>${foundAcc.name} (${foundAcc.id})៖</strong> <span class="wait">កំពុងប្រកួត — រង់ចាំគេចប់សិន</span></div>`;
         friendInviteMsg.textContent = `${foundAcc.name} កំពុងប្រកួត មិនប៉ះពាល់គេទេ`;
@@ -1339,13 +1342,14 @@
         toName: foundAcc.name,
         matchKey: pairKey,
         status: "pending",
+        startedAt: 0,
         createdAt: Date.now()
       });
       inviteRef.onDisconnect().remove();
 
       friendTargetPreview.innerHTML = `
         <div><strong>បានផ្ញើសំណើទៅ៖</strong> <span class="ok">${foundAcc.name}</span> (<span class="id-val">${foundAcc.id}</span>)</div>
-        <div><strong>ស្ថានភាព៖</strong> <span class="wait">រង់ចាំគេចុចយល់ព្រមទើបបើកប៊ូតុងលេង...</span></div>
+        <div><strong>ស្ថានភាព៖</strong> <span class="wait">រង់ចាំគេចុចយល់ព្រម ដើម្បីចូលលេងដំណើរគ្នា...</span></div>
       `;
       friendInviteMsg.textContent = `បាន Send សំណើទៅ ${foundAcc.name} — បើគេបិទ ឬ Refresh នឹងលេងមិនបានទេ`;
 
@@ -1367,11 +1371,12 @@
           return;
         }
         if (val.fromId === session.id && val.status === "accepted") {
+          const syncStartAt = Number(val.startedAt) || Date.now();
           friendAcceptedWatchRef.off();
           friendAcceptedWatchRef = null;
           sentInviteTargetId = "";
           await snap.ref.remove();
-          bind1v1Match(pairKey, foundAcc.id, foundAcc.name, "friend");
+          startSynchronizedMatch(pairKey, foundAcc.id, foundAcc.name, "friend", syncStartAt);
         } else if (val.fromId === session.id && val.status === "declined") {
           friendAcceptedWatchRef.off();
           friendAcceptedWatchRef = null;
@@ -1393,8 +1398,12 @@
         friendInviteErr.textContent = "អ្នកផ្ញើសំណើបានបិទ ឬ Refresh — មិនអាចលេងបានទេ";
         return;
       }
-      await db.ref(`raceFriendInvites/${session.id}`).update({ status: "accepted" });
-      bind1v1Match(inv.matchKey, inv.fromId, inv.fromName, "friend");
+      const syncStartAt = Date.now();
+      await db.ref(`raceFriendInvites/${session.id}`).update({
+        status: "accepted",
+        startedAt: syncStartAt
+      });
+      startSynchronizedMatch(inv.matchKey, inv.fromId, inv.fromName, "friend", syncStartAt);
     });
 
     declineFriendInviteBtn.addEventListener("click", async () => {
@@ -1408,43 +1417,6 @@
     backFromFriendAddBtn.addEventListener("click", () => {
       returnToLobbyClean();
     });
-
-    confirmDurationStartBtn.addEventListener("click", () => {
-      if (!activeMatchRef) return;
-      matchStartedByTimerBtn = true;
-      activeMatchRef.update({ status: "playing", durationSec: DURATION_SEC, startedAt: Date.now() });
-      beginCountingAndTapping();
-    });
-
-    cancelPreMatchBtn.addEventListener("click", () => {
-      returnToLobbyClean();
-    });
-
-    function beginCountingAndTapping() {
-      if (!peerInfo.id) return;
-      myPts = 0;
-      peerPts = 0;
-      remainSec = DURATION_SEC;
-      inMatch = true;
-      matchOver = false;
-      lastFrameTime = performance.now();
-      heartbeatPresence();
-
-      gMyLabel.textContent = `ពិន្ទុ ${session.name}`;
-      gPeerLabel.textContent = `ពិន្ទុ ${peerInfo.name}`;
-      gMyScoreEl.textContent = "0";
-      gPeerScoreEl.textContent = "0";
-      gTimerEl.textContent = DURATION_SEC.toFixed(1);
-      gTapBtn.disabled = false;
-      gLeaveNowBtn.style.display = "inline-block";
-      gEndBar.style.display = "none";
-
-      if (activeMatchRef) {
-        activeMatchRef.child(`players/${session.id}/score`).set(0);
-      }
-
-      openScreen(liveGameScreen);
-    }
 
     gTapBtn.addEventListener("pointerdown", () => {
       playTapSound();
@@ -1522,11 +1494,11 @@
     });
 
     function gameLoop(now) {
-      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
 
-      if (inMatch && !matchOver) {
-        remainSec = Math.max(0, remainSec - dt);
+      if (inMatch && !matchOver && matchStartedAt > 0) {
+        const elapsedSec = Math.max(0, (Date.now() - matchStartedAt) / 1000);
+        remainSec = Math.max(0, DURATION_SEC - elapsedSec);
         gTimerEl.textContent = remainSec.toFixed(1);
         if (remainSec <= 0) {
           finishMatchByTime();
