@@ -149,7 +149,7 @@
       gap: 8px;
       text-align: center;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .stat-card { background: #101624; border-radius: 10px; padding: 8px 6px; }
     .center-timer {
@@ -157,6 +157,22 @@
       border: 1px solid rgba(255, 138, 128, 0.35);
       border-radius: 12px;
       padding: 10px 6px;
+    }
+    .idle-timer-bar {
+      background: #101624;
+      border: 1px solid rgba(255, 213, 79, 0.4);
+      border-radius: 10px;
+      padding: 7px 10px;
+      text-align: center;
+      font-size: 12px;
+      margin-bottom: 10px;
+      color: #ffd54f;
+      font-weight: bold;
+    }
+    .idle-timer-bar.danger {
+      border-color: rgba(255, 82, 82, 0.8);
+      color: #ff8a80;
+      background: rgba(229, 57, 53, 0.14);
     }
     .stat-label { font-size: 11px; color: #9ab0d6; }
     .stat-val { font-size: 16px; font-weight: bold; margin-top: 2px; }
@@ -277,7 +293,7 @@
     </div>
   </div>
 
-  <!-- ៣ក. ផ្ទាំងស្វែងរកគូ (123456 ទៅមុខ មកក្រោយវិញ រង់ចាំគូស្វែងរកពិត និងចូលដំណើរគ្នា) -->
+  <!-- ៣ក. ផ្ទាំងស្វែងរកគូ -->
   <div class="box" id="publicQueueScreen" style="display: none;">
     <h3 style="margin: 0 0 8px;">កំពុងស្វែងរកគូប្រកួត (1 vs 1)</h3>
     <div class="id-box">
@@ -374,7 +390,7 @@
     </button>
   </div>
 
-  <!-- ៦. ផ្ទាំងប្រកួត 1 vs 1 (30.0s -> 0.0s ចូលដំណើរគ្នាទាំងពីរ) -->
+  <!-- ៦. ផ្ទាំងប្រកួត 1 vs 1 (30.0s -> 0.0s + 8.0s អសកម្ម) -->
   <div class="box" id="liveGameScreen" style="display: none;">
     <div class="stats">
       <div class="stat-card">
@@ -391,6 +407,10 @@
         <div class="stat-label" id="gPeerLabel">ពិន្ទុគូប្រកួត</div>
         <div class="stat-val opp" id="gPeerScore">0</div>
       </div>
+    </div>
+
+    <div class="idle-timer-bar" id="gIdleBar">
+      ⏱ បើអត់ចុចប៊ូតុង <span id="gIdleTimer">8.0</span>s នឹងចាញ់
     </div>
 
     <div class="center-area">
@@ -457,6 +477,7 @@
     }
 
     const DURATION_SEC = 30.0;
+    const IDLE_LIMIT_SEC = 8.0; // កំណត់ 8 វិនាទី បើអត់ចុចប៊ូតុងឱ្យចាញ់
     const PTS_PER_CLICK = 2;
     const LEADERBOARD_LIMIT = 50;
     const ONLINE_WINDOW_MS = 25000;
@@ -544,6 +565,7 @@
     let myPts = 0;
     let peerPts = 0;
     let remainSec = DURATION_SEC;
+    let lastTapAt = 0;
     let inMatch = false;
     let matchOver = false;
     let matchStarted = false;
@@ -708,6 +730,8 @@
     const gMyScoreEl = document.getElementById("gMyScore");
     const gPeerScoreEl = document.getElementById("gPeerScore");
     const gTimerEl = document.getElementById("gTimer");
+    const gIdleBar = document.getElementById("gIdleBar");
+    const gIdleTimerEl = document.getElementById("gIdleTimer");
     const gTapBtn = document.getElementById("gTapBtn");
     const gLeaveNowBtn = document.getElementById("gLeaveNowBtn");
     const gEndBar = document.getElementById("gEndBar");
@@ -724,7 +748,6 @@
     let queueRef = null;
     let pairListenerRef = null;
     let searchTickerInterval = null;
-    // លេខ 123456 ទៅមុខ មកក្រោយវិញ
     const PING_PONG_SEQ = ["1", "12", "123", "1234", "12345", "123456", "12345", "1234", "123", "12"];
     let pingPongIdx = 0;
 
@@ -742,7 +765,7 @@
       hubStatusInfo.innerHTML = `
         <div><strong>អ្នកលេង៖</strong> ${session.name}</div>
         <div><strong>ID៖</strong> <span class="id-val">${session.id}</span></div>
-        <div><strong>របៀបលេង 1 vs 1៖</strong> ចូលលេងដំណើរគ្នាទាំងពីរស្របគ្នា</div>
+        <div><strong>របៀបលេង 1 vs 1៖</strong> 30.0s • បើអត់ចុច 8.0s នឹងចាញ់ភ្លាម</div>
       `;
       renderLeaderboards();
       renderPresenceList();
@@ -775,6 +798,7 @@
       matchOver = false;
       matchStarted = false;
       matchStartedAt = 0;
+      lastTapAt = 0;
       pendingIncomingInvite = null;
 
       if (searchTickerInterval) {
@@ -1096,7 +1120,6 @@
       openScreen(lobbyHubScreen);
     });
 
-    // ចូលប្រកួតដំណើរគ្នាទាំងពីរស្របគ្នាតែម្តង (ប្រើ startedAt ពី Firebase)
     function startSynchronizedMatch(matchKey, opponentId, opponentName, modeType, forcedStartAt = null) {
       if (!db || matchStarted || matchOver) return;
       matchStarted = true;
@@ -1135,6 +1158,7 @@
 
       const startAt = forcedStartAt || Date.now();
       matchStartedAt = startAt;
+      lastTapAt = Date.now(); // ចាប់ផ្តើមរាប់ 8.0s ពីពេលចូលលេង
 
       const matchRef = db.ref(`raceActiveMatches/${matchKey}`);
       activeMatchRef = matchRef;
@@ -1156,6 +1180,9 @@
       gMyScoreEl.textContent = "0";
       gPeerScoreEl.textContent = "0";
       gTimerEl.textContent = DURATION_SEC.toFixed(1);
+      gIdleTimerEl.textContent = IDLE_LIMIT_SEC.toFixed(1);
+      gIdleBar.classList.remove("danger");
+      gIdleBar.style.display = "block";
       gTapBtn.disabled = false;
       gLeaveNowBtn.style.display = "inline-block";
       gEndBar.style.display = "none";
@@ -1176,14 +1203,13 @@
           if (inMatch) {
             gPeerScoreEl.textContent = formatCompactNum(peerPts);
             if (other.leftEarly && !matchOver) {
-              finishMatchOutcome(true, "គូប្រកួតបានចេញភ្លាម!");
+              finishMatchOutcome(true, "គូប្រកួតបានចេញ ឬអត់ចុច 8s!");
             }
           }
         }
       });
     }
 
-    // ផ្តើមលេង (ស្វែងរកគូ)៖ លេខ 123456 ទៅមុខ មកក្រោយវិញ + ចូលដំណើរគ្នាទាំងពីរស្របគ្នា
     hubAutoPublicBtn.addEventListener("click", async () => {
       if (!hasFirebase) {
         hubErrMsg.textContent = "មិនទាន់ភ្ជាប់ Firebase Database";
@@ -1421,6 +1447,10 @@
     gTapBtn.addEventListener("pointerdown", () => {
       playTapSound();
       if (!inMatch || matchOver) return;
+      lastTapAt = Date.now(); // ចុចប៊ូតុង => Reset ម៉ោង 8.0s ឡើងវិញ
+      gIdleTimerEl.textContent = IDLE_LIMIT_SEC.toFixed(1);
+      gIdleBar.classList.remove("danger");
+
       myPts += PTS_PER_CLICK;
       gMyScoreEl.textContent = formatCompactNum(myPts);
       if (activeMatchRef) {
@@ -1434,6 +1464,7 @@
       inMatch = false;
       heartbeatPresence();
       gTapBtn.disabled = true;
+      gIdleBar.style.display = "none";
       gLeaveNowBtn.style.display = "none";
 
       if (activeMatchRef) {
@@ -1497,11 +1528,32 @@
       lastFrameTime = now;
 
       if (inMatch && !matchOver && matchStartedAt > 0) {
+        // ១. ម៉ោងប្រកួតសរុប 30.0s
         const elapsedSec = Math.max(0, (Date.now() - matchStartedAt) / 1000);
         remainSec = Math.max(0, DURATION_SEC - elapsedSec);
         gTimerEl.textContent = remainSec.toFixed(1);
         if (remainSec <= 0) {
           finishMatchByTime();
+          requestAnimationFrame(gameLoop);
+          return;
+        }
+
+        // ២. ម៉ោងអសកម្ម 8.0s (បើអត់ចុចប៊ូតុងឱ្យចាញ់)
+        if (lastTapAt > 0) {
+          const idleSec = Math.max(0, (Date.now() - lastTapAt) / 1000);
+          const idleRemain = Math.max(0, IDLE_LIMIT_SEC - idleSec);
+          gIdleTimerEl.textContent = idleRemain.toFixed(1);
+          if (idleRemain <= 3.0) {
+            gIdleBar.classList.add("danger");
+          } else {
+            gIdleBar.classList.remove("danger");
+          }
+          if (idleRemain <= 0) {
+            if (activeMatchRef) {
+              activeMatchRef.child(`players/${session.id}`).update({ leftEarly: true });
+            }
+            finishMatchOutcome(false, "អត់ចុចប៊ូតុង 8 វិនាទី!");
+          }
         }
       }
 
