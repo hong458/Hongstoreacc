@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ប្រណាំងចុចប៊ូតុងមូល — 1 vs 1 (30s -> 0s)</title>
+  <title>ប្រណាំងចុចប៊ូតុងមូល — 1 vs 1 Public & Add ID</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -36,6 +36,18 @@
       border-radius: 12px;
     }
     .chip { font-size: 12px; font-weight: bold; color: #80d8ff; }
+    .eye-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(79, 195, 247, 0.16);
+      border: 1px solid rgba(79, 195, 247, 0.45);
+      color: #4fc3f7;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
     .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
     button {
       border: none;
@@ -76,7 +88,6 @@
       font-size: 13px;
     }
     .id-val { color: #69f0ae; font-family: monospace; font-weight: bold; font-size: 14px; }
-    .match-val { color: #ffd54f; font-family: monospace; font-weight: bold; font-size: 14px; }
 
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
     .panel {
@@ -89,6 +100,40 @@
     }
     .ok { color: #69f0ae; font-weight: bold; }
     .wait { color: #ffd54f; font-weight: bold; }
+
+    .presence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .presence-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #171f30;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .badge-blue {
+      background: rgba(41, 121, 255, 0.22);
+      color: #64b5f6;
+      border: 1px solid rgba(100, 181, 246, 0.5);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 11px;
+    }
+    .badge-red {
+      background: rgba(229, 57, 53, 0.22);
+      color: #ff8a80;
+      border: 1px solid rgba(255, 138, 128, 0.5);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 11px;
+    }
 
     .stats {
       display: grid;
@@ -193,86 +238,140 @@
     <div class="err" id="authErr"></div>
   </div>
 
-  <!-- ២. ផ្ទាំង Lobby (1 vs 1 ប៉ុណ្ណោះ) -->
+  <!-- ២. ផ្ទាំង Lobby -->
   <div class="box" id="lobbyHubScreen" style="display: none;">
     <div class="top-bar">
       <div class="chip" id="hubUserChip">អ្នកលេង (ID-000000)</div>
-      <div class="btn-row">
-        <button type="button" class="btn-primary" id="hubProfileBtn">Profile</button>
-        <button type="button" class="btn-amber" id="hubPeerProfileBtn">Profile គូប្រកួត</button>
-        <button type="button" class="btn-dark" id="hubSwitchAccBtn">ចាកចេញ/ប្តូរកូដ</button>
+      <div class="eye-counter" title="ចំនួនអ្នកកំពុង Online លើ Web">
+        <span>👁</span>
+        <span id="onlineEyeCount">0 Online</span>
       </div>
     </div>
 
-    <h3 style="margin: 0 0 8px;">Lobby ប្រណាំង (1 vs 1 តែប៉ុណ្ណោះ)</h3>
+    <div class="btn-row" style="margin-bottom: 10px;">
+      <button type="button" class="btn-primary" id="hubProfileBtn">Profile ខ្ញុំ</button>
+      <button type="button" class="btn-amber" id="hubSearchMedalBtn">ស្វែងរក & ឱ្យមេដៃ</button>
+      <button type="button" class="btn-dark" id="hubSwitchAccBtn">ចាកចេញ/ប្តូរកូដ</button>
+    </div>
+
+    <h3 style="margin: 0 0 8px;">Lobby ប្រណាំង (1 vs 1)</h3>
     <div class="panel" id="hubStatusInfo"></div>
     <div class="err" id="hubErrMsg"></div>
 
     <div class="mode-grid">
-      <button type="button" class="btn-primary" id="hubFind1v1Btn">ផ្គូផ្គង 1 vs 1</button>
-      <button type="button" class="btn-teal" id="hubFriend1v1Btn">លេង 1 vs 1 តាមកូដ</button>
+      <button type="button" class="btn-primary" id="hubAutoPublicBtn">Auto រកអ្នកលេង (Public)</button>
+      <button type="button" class="btn-teal" id="hubOpenAddIdBtn">Add ID លេងជាមួយមិត្ត</button>
+    </div>
+
+    <div class="panel" style="margin-top: 12px; margin-bottom: 0;">
+      <div><strong>ស្ថានភាពអ្នកលេង (ខៀវ = Online/កំពុងលេង • ក្រហម = មិនទាន់លេង)៖</strong></div>
+      <div class="presence-list" id="lobbyPresenceList"></div>
     </div>
   </div>
 
-  <!-- ៣. ផ្ទាំងបន្ទប់ 1 vs 1 (បិទមិនឱ្យអ្នកទី 3 ចូលជ្រៀត ឬចូលពេលកំពុងប្រកួត) -->
-  <div class="box" id="matchRoomScreen" style="display: none;">
-    <h3 style="margin: 0 0 8px;" id="matchRoomTitle">បន្ទប់ប្រកួត 1 vs 1</h3>
-
+  <!-- ៣ក. ផ្ទាំង Public Auto Match -->
+  <div class="box" id="publicQueueScreen" style="display: none;">
+    <h3 style="margin: 0 0 8px;">Public Auto រកអ្នកលេង (1 vs 1)</h3>
     <div class="id-box">
-      <span>កូដបន្ទប់ (Match Code)៖</span>
-      <span class="match-val" id="roomCodeTxt">MATCH-000000</span>
+      <span>ID របស់អ្នក៖</span>
+      <span class="id-val" id="pubMyIdTxt">ID-000000</span>
     </div>
 
-    <div id="friendRoomControls">
-      <label class="field-label" for="roomCodeInput">បញ្ចូលកូដបន្ទប់ 1 vs 1</label>
-      <input type="text" class="text-input" id="roomCodeInput" placeholder="MATCH-XXXXXX" maxlength="20" />
-      <div class="btn-row" style="margin-bottom: 10px;">
-        <button type="button" class="btn-dark" style="flex: 1;" id="newMatchCodeBtn">បង្កើតកូដថ្មី</button>
-        <button type="button" class="btn-primary" style="flex: 1;" id="joinByMatchCodeBtn">ចូលតាមកូដ</button>
-      </div>
+    <div class="panel" id="pubQueueStatus">
+      <span class="wait">⏳ កំពុងស្វែងរកអ្នកលេងពិត 1 vs 1... បើមានអ្នកចុច Start ក្រោយ នឹងចាប់គូឱ្យភ្លាម។</span>
+    </div>
+    <div class="err" id="pubQueueErr"></div>
+
+    <button type="button" class="btn-red" style="width: 100%;" id="cancelPublicQueueBtn">ចេញពីការលេង</button>
+  </div>
+
+  <!-- ៣ខ. ផ្ទាំង Add ID លេងជាមួយមិត្ត -->
+  <div class="box" id="addFriendIdScreen" style="display: none;">
+    <h3 style="margin: 0 0 8px;">Add ID លេងជាមួយមិត្ត (1 vs 1)</h3>
+    <div class="id-box">
+      <span>ID របស់អ្នក (ប្រាប់មិត្តដើម្បី Add)៖</span>
+      <span class="id-val" id="friendMyIdTxt">ID-000000</span>
     </div>
 
-    <div class="panel" id="roomConsentPanel"></div>
-    <div class="err" id="roomErrMsg"></div>
+    <label class="field-label" for="friendTargetIdInput">វាយ ID មិត្តភក្តិ (ឧទាហរណ៍៖ ID-123456)</label>
+    <input type="text" class="text-input" id="friendTargetIdInput" placeholder="ID-XXXXXX" maxlength="16" />
 
     <div class="btn-row" style="margin-bottom: 10px;">
-      <button type="button" class="btn-primary" style="flex: 1;" id="agreeMeBtn" disabled>ខ្ញុំយល់ព្រម (រង់ចាំគូ 1 vs 1)</button>
+      <button type="button" class="btn-primary" style="flex: 1;" id="addFriendSubmitBtn">Add ID ផ្គូផ្គង 1 vs 1</button>
     </div>
 
-    <button type="button" class="btn-teal" style="width: 100%; margin-bottom: 8px;" id="launchMatchBtn" disabled>
-      ចាប់ផ្តើមប្រកួត 1 vs 1
-    </button>
-    <button type="button" class="btn-dark" style="width: 100%;" id="backToHubBtn">ត្រឡប់ទៅ Lobby</button>
+    <div class="panel" id="friendInvitePanel">
+      <div><strong>ស្ថានភាពការ Add ID៖</strong> <span class="wait">វាយ ID មិត្តភក្តិដើម្បីផ្គូផ្គង 1 vs 1 ឬរង់ចាំមិត្ត Add ID របស់អ្នក។</span></div>
+    </div>
+    <div class="msg" id="friendInviteMsg"></div>
+    <div class="err" id="friendInviteErr"></div>
+
+    <button type="button" class="btn-red" style="width: 100%;" id="backFromFriendAddBtn">ចេញពីការលេង</button>
   </div>
 
-  <!-- ៤. Profile ខ្លួនឯង -->
+  <!-- ៤. ផ្ទាំងត្រៀម / កំណត់ម៉ោងមុនចាប់ផ្តើមចុច (1 vs 1) -->
+  <div class="box" id="preMatchSetupScreen" style="display: none;">
+    <h3 style="margin: 0 0 8px;">ត្រៀមប្រកួត 1 vs 1</h3>
+    <div class="panel" id="preMatchInfoPanel"></div>
+
+    <div class="panel">
+      <div><strong>កំណត់រយៈពេលលេង៖</strong> <span class="ok">30 វិនាទី (30.0s -> 0.0s)</span></div>
+      <div style="font-size: 12px; color: #9ab0d6;">ចុចប៊ូតុង «កំណត់ 30s & ចាប់ផ្តើមប្រកួត» ដើម្បីចាប់ផ្តើមរាប់ម៉ោង និងបូកពិន្ទុ។</div>
+    </div>
+
+    <button type="button" class="btn-teal" style="width: 100%; margin-bottom: 8px;" id="confirmDurationStartBtn">
+      កំណត់ 30s & ចាប់ផ្តើមប្រកួត
+    </button>
+    <button type="button" class="btn-red" style="width: 100%;" id="cancelPreMatchBtn">ចេញពីការលេង</button>
+  </div>
+
+  <!-- ៥. Profile ខ្លួនឯង -->
   <div class="box" id="myProfScreen" style="display: none;">
     <h3 style="margin: 0 0 10px;">Profile របស់ខ្ញុំ</h3>
     <div class="panel">
       <div><strong>ឈ្មោះ៖</strong> <span id="profDisplayName"></span></div>
       <div><strong>ID៖</strong> <span class="id-val" id="profDisplayId"></span></div>
+      <div><strong>មេដៃសរុបរបស់ខ្ញុំ៖</strong> 🏅 <span class="ok" id="profTotalMedals">0</span></div>
     </div>
+
     <label class="field-label" for="profEditNameInput">កែបានតែឈ្មោះ</label>
     <input type="text" class="text-input" id="profEditNameInput" maxlength="24" />
     <div class="msg" id="profSavedMsg"></div>
-    <div class="btn-row">
+    <div class="btn-row" style="margin-bottom: 12px;">
       <button type="button" class="btn-primary" id="profSaveNameBtn">រក្សាទុកឈ្មោះ</button>
       <button type="button" class="btn-dark" id="profBackLobbyBtn">ត្រឡប់ទៅ Lobby</button>
     </div>
-  </div>
 
-  <!-- ៥. Profile គូប្រកួត -->
-  <div class="box" id="peerProfScreen" style="display: none;">
-    <h3 style="margin: 0 0 10px;">Profile គូប្រកួត (1 vs 1)</h3>
-    <div class="panel" id="peerProfCard"></div>
-    <div class="msg" id="peerMedalStatus"></div>
-    <div class="btn-row">
-      <button type="button" class="btn-amber" style="flex: 1;" id="sendDailyMedalBtn">ឱ្យមេដៃ (១ ដង/ថ្ងៃ)</button>
-      <button type="button" class="btn-dark" id="peerProfBackBtn">ត្រឡប់ទៅ Lobby</button>
+    <div class="panel" style="margin-bottom: 0;">
+      <div><strong>🏅 មេដៃដែលគេបានឱ្យមកយើង៖</strong></div>
+      <div id="receivedMedalsList" style="margin-top: 6px; font-size: 12px;"></div>
     </div>
   </div>
 
-  <!-- ៦. ផ្ទាំងប្រកួត 1 vs 1 (30.0s -> 0.0s) -->
+  <!-- ៦. ស្វែងរក Profile Account & ឱ្យមេដៃ -->
+  <div class="box" id="searchMedalScreen" style="display: none;">
+    <h3 style="margin: 0 0 10px;">ស្វែងរក Profile & ឱ្យមេដៃ</h3>
+
+    <label class="field-label" for="searchProfileInput">វាយឈ្មោះ ឬ ID Account ដើម្បីស្វែងរក</label>
+    <input type="text" class="text-input" id="searchProfileInput" placeholder="ឧទាហរណ៍៖ ID-123456 ឬ ឈ្មោះ..." maxlength="24" />
+
+    <div class="btn-row" style="margin-bottom: 10px;">
+      <button type="button" class="btn-primary" style="flex: 1;" id="searchProfileBtn">ស្វែងរក Profile</button>
+      <button type="button" class="btn-dark" id="searchBackLobbyBtn">ត្រឡប់ទៅ Lobby</button>
+    </div>
+
+    <div class="panel" id="foundProfileCard">
+      <div>មិនទាន់បានស្វែងរក Profile ណាមួយនៅឡើយទេ</div>
+    </div>
+    <div class="msg" id="searchMedalMsg"></div>
+    <div class="err" id="searchMedalErr"></div>
+
+    <button type="button" class="btn-amber" style="width: 100%;" id="giveMedalToSearchedBtn" disabled>
+      ឱ្យមេដៃ (១ ដង/ថ្ងៃ)
+    </button>
+  </div>
+
+  <!-- ៧. ផ្ទាំងប្រកួត 1 vs 1 (30.0s -> 0.0s) -->
   <div class="box" id="liveGameScreen" style="display: none;">
     <div class="stats">
       <div class="stat-card">
@@ -298,27 +397,31 @@
       </button>
     </div>
 
+    <div style="margin-top: 8px; text-align: center;">
+      <button type="button" class="btn-red" style="width: 100%;" id="gLeaveNowBtn">ចេញពីការលេង</button>
+    </div>
+
     <div class="post-match-bar" id="gEndBar">
       <div class="result-txt" id="gEndResult"></div>
       <div class="end-two-btns">
-        <button type="button" class="btn-red" id="gExitBtn">ចាកចេញ</button>
-        <button type="button" class="btn-teal" id="gContinueBtn">លេងមួយវគ្គទៀត</button>
+        <button type="button" class="btn-red" id="gExitBtn">ចេញពីការលេង</button>
+        <button type="button" class="btn-teal" id="gContinueBtn">បន្តលេងអ្នកផ្សេង</button>
       </div>
     </div>
   </div>
 
-  <!-- ៧. តារាងចំណាត់ថ្នាក់បែកជា ៣ -->
+  <!-- ៨. តារាងចំណាត់ថ្នាក់បែកជា ៣ (កំណត់ឃើញត្រឹម ៥០ នាក់) -->
   <div class="boards-grid">
     <div class="board-card">
-      <h4 class="board-title title-pts">១. តារាងពិន្ទុសរុប (Points)</h4>
+      <h4 class="board-title title-pts">១. តារាងពិន្ទុសរុប (Top 50 Points)</h4>
       <div id="lbPoints"></div>
     </div>
     <div class="board-card">
-      <h4 class="board-title title-win">២. តារាងឈ្នះ (Wins)</h4>
+      <h4 class="board-title title-win">២. តារាងឈ្នះ (Top 50 Wins)</h4>
       <div id="lbWins"></div>
     </div>
     <div class="board-card">
-      <h4 class="board-title title-lose">៣. តារាងចាញ់ (Losses)</h4>
+      <h4 class="board-title title-lose">៣. តារាងចាញ់ (Top 50 Losses)</h4>
       <div id="lbLosses"></div>
     </div>
   </div>
@@ -352,7 +455,18 @@
 
     const DURATION_SEC = 30.0;
     const PTS_PER_CLICK = 2;
-    const MAX_PLAYERS_PER_MATCH = 2;
+    const LEADERBOARD_LIMIT = 50;
+
+    // បង្រួមលេខធំៗជា K, M, B, T
+    function formatCompactNum(num) {
+      const n = Number(num || 0);
+      const abs = Math.abs(n);
+      if (abs >= 1e12) return (n / 1e12).toFixed(2).replace(/\.?0+$/, "") + "T";
+      if (abs >= 1e9) return (n / 1e9).toFixed(2).replace(/\.?0+$/, "") + "B";
+      if (abs >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M";
+      if (abs >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(Math.floor(n));
+    }
 
     let audioCtx = null;
     function playTapSound() {
@@ -391,10 +505,6 @@
       return `ID-${Math.floor(100000 + Math.random() * 900000)}`;
     }
 
-    function makeMatchCode() {
-      return `MATCH-${Math.floor(100000 + Math.random() * 900000)}`;
-    }
-
     function digestCode(raw) {
       let hash = 2166136261;
       for (let i = 0; i < raw.length; i++) {
@@ -413,8 +523,11 @@
     let cloudState = {
       accounts: {},
       stats: {},
-      medals: {}
+      medals: {},
+      medalHistory: {}
     };
+
+    let presenceMap = {};
 
     function persistSession() {
       localStorage.setItem("race_user_session_v3", JSON.stringify(session));
@@ -425,6 +538,60 @@
       db.ref("raceMultiplayerData").set(cloudState);
     }
 
+    function setMyPresence(isOnline) {
+      if (!db || !session.loggedIn || !session.id) return;
+      const ref = db.ref(`racePresence/${session.id}`);
+      if (isOnline) {
+        ref.set({
+          id: session.id,
+          name: session.name,
+          state: "online",
+          updatedAt: Date.now()
+        });
+        ref.onDisconnect().set({
+          id: session.id,
+          name: session.name,
+          state: "idle",
+          updatedAt: Date.now()
+        });
+      } else {
+        ref.set({
+          id: session.id,
+          name: session.name,
+          state: "idle",
+          updatedAt: Date.now()
+        });
+      }
+    }
+
+    function renderPresenceList() {
+      const entries = Object.values(presenceMap || {});
+      const onlineCount = entries.filter((p) => p && p.state === "online").length;
+      const eyeEl = document.getElementById("onlineEyeCount");
+      if (eyeEl) {
+        eyeEl.textContent = `${onlineCount} Online`;
+      }
+
+      const el = document.getElementById("lobbyPresenceList");
+      if (!el) return;
+      if (!entries.length) {
+        el.innerHTML = `<div class="presence-item"><span>គ្មានអ្នកលេងសកម្ម</span><span class="badge-red">មិនទាន់លេង</span></div>`;
+        return;
+      }
+      el.innerHTML = entries
+        .slice(0, 8)
+        .map((p) => {
+          const isBlue = p.state === "online";
+          return `
+            <div class="presence-item">
+              <span>${p.name || p.id} (${p.id})</span>
+              <span class="${isBlue ? "badge-blue" : "badge-red"}">${isBlue ? "Online / កំពុងលេង" : "មិនទាន់លេង"}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
     if (db) {
       db.ref("raceMultiplayerData").on("value", (snap) => {
         const data = snap.val();
@@ -432,10 +599,19 @@
           cloudState = {
             accounts: data.accounts || {},
             stats: data.stats || {},
-            medals: data.medals || {}
+            medals: data.medals || {},
+            medalHistory: data.medalHistory || {}
           };
           renderLeaderboards();
+          if (myProfScreen.style.display === "block") {
+            renderMyProfileDetails();
+          }
         }
+      });
+
+      db.ref("racePresence").on("value", (snap) => {
+        presenceMap = snap.val() || {};
+        renderPresenceList();
       });
     }
 
@@ -449,13 +625,24 @@
 
     const authScreen = document.getElementById("authScreen");
     const lobbyHubScreen = document.getElementById("lobbyHubScreen");
-    const matchRoomScreen = document.getElementById("matchRoomScreen");
+    const publicQueueScreen = document.getElementById("publicQueueScreen");
+    const addFriendIdScreen = document.getElementById("addFriendIdScreen");
+    const preMatchSetupScreen = document.getElementById("preMatchSetupScreen");
     const myProfScreen = document.getElementById("myProfScreen");
-    const peerProfScreen = document.getElementById("peerProfScreen");
+    const searchMedalScreen = document.getElementById("searchMedalScreen");
     const liveGameScreen = document.getElementById("liveGameScreen");
 
     function openScreen(target) {
-      [authScreen, lobbyHubScreen, matchRoomScreen, myProfScreen, peerProfScreen, liveGameScreen].forEach((el) => {
+      [
+        authScreen,
+        lobbyHubScreen,
+        publicQueueScreen,
+        addFriendIdScreen,
+        preMatchSetupScreen,
+        myProfScreen,
+        searchMedalScreen,
+        liveGameScreen
+      ].forEach((el) => {
         el.style.display = el === target ? "block" : "none";
       });
     }
@@ -473,36 +660,46 @@
 
     const hubUserChip = document.getElementById("hubUserChip");
     const hubProfileBtn = document.getElementById("hubProfileBtn");
-    const hubPeerProfileBtn = document.getElementById("hubPeerProfileBtn");
+    const hubSearchMedalBtn = document.getElementById("hubSearchMedalBtn");
     const hubSwitchAccBtn = document.getElementById("hubSwitchAccBtn");
     const hubStatusInfo = document.getElementById("hubStatusInfo");
     const hubErrMsg = document.getElementById("hubErrMsg");
-    const hubFind1v1Btn = document.getElementById("hubFind1v1Btn");
-    const hubFriend1v1Btn = document.getElementById("hubFriend1v1Btn");
+    const hubAutoPublicBtn = document.getElementById("hubAutoPublicBtn");
+    const hubOpenAddIdBtn = document.getElementById("hubOpenAddIdBtn");
 
-    const matchRoomTitle = document.getElementById("matchRoomTitle");
-    const roomCodeTxt = document.getElementById("roomCodeTxt");
-    const friendRoomControls = document.getElementById("friendRoomControls");
-    const roomCodeInput = document.getElementById("roomCodeInput");
-    const newMatchCodeBtn = document.getElementById("newMatchCodeBtn");
-    const joinByMatchCodeBtn = document.getElementById("joinByMatchCodeBtn");
-    const roomConsentPanel = document.getElementById("roomConsentPanel");
-    const roomErrMsg = document.getElementById("roomErrMsg");
-    const agreeMeBtn = document.getElementById("agreeMeBtn");
-    const launchMatchBtn = document.getElementById("launchMatchBtn");
-    const backToHubBtn = document.getElementById("backToHubBtn");
+    const pubMyIdTxt = document.getElementById("pubMyIdTxt");
+    const pubQueueStatus = document.getElementById("pubQueueStatus");
+    const pubQueueErr = document.getElementById("pubQueueErr");
+    const cancelPublicQueueBtn = document.getElementById("cancelPublicQueueBtn");
+
+    const friendMyIdTxt = document.getElementById("friendMyIdTxt");
+    const friendTargetIdInput = document.getElementById("friendTargetIdInput");
+    const addFriendSubmitBtn = document.getElementById("addFriendSubmitBtn");
+    const friendInvitePanel = document.getElementById("friendInvitePanel");
+    const friendInviteMsg = document.getElementById("friendInviteMsg");
+    const friendInviteErr = document.getElementById("friendInviteErr");
+    const backFromFriendAddBtn = document.getElementById("backFromFriendAddBtn");
+
+    const preMatchInfoPanel = document.getElementById("preMatchInfoPanel");
+    const confirmDurationStartBtn = document.getElementById("confirmDurationStartBtn");
+    const cancelPreMatchBtn = document.getElementById("cancelPreMatchBtn");
 
     const profDisplayName = document.getElementById("profDisplayName");
     const profDisplayId = document.getElementById("profDisplayId");
+    const profTotalMedals = document.getElementById("profTotalMedals");
     const profEditNameInput = document.getElementById("profEditNameInput");
     const profSaveNameBtn = document.getElementById("profSaveNameBtn");
     const profBackLobbyBtn = document.getElementById("profBackLobbyBtn");
     const profSavedMsg = document.getElementById("profSavedMsg");
+    const receivedMedalsList = document.getElementById("receivedMedalsList");
 
-    const peerProfCard = document.getElementById("peerProfCard");
-    const peerMedalStatus = document.getElementById("peerMedalStatus");
-    const sendDailyMedalBtn = document.getElementById("sendDailyMedalBtn");
-    const peerProfBackBtn = document.getElementById("peerProfBackBtn");
+    const searchProfileInput = document.getElementById("searchProfileInput");
+    const searchProfileBtn = document.getElementById("searchProfileBtn");
+    const searchBackLobbyBtn = document.getElementById("searchBackLobbyBtn");
+    const foundProfileCard = document.getElementById("foundProfileCard");
+    const searchMedalMsg = document.getElementById("searchMedalMsg");
+    const searchMedalErr = document.getElementById("searchMedalErr");
+    const giveMedalToSearchedBtn = document.getElementById("giveMedalToSearchedBtn");
 
     const gMyLabel = document.getElementById("gMyLabel");
     const gPeerLabel = document.getElementById("gPeerLabel");
@@ -510,6 +707,7 @@
     const gPeerScoreEl = document.getElementById("gPeerScore");
     const gTimerEl = document.getElementById("gTimer");
     const gTapBtn = document.getElementById("gTapBtn");
+    const gLeaveNowBtn = document.getElementById("gLeaveNowBtn");
     const gEndBar = document.getElementById("gEndBar");
     const gEndResult = document.getElementById("gEndResult");
     const gExitBtn = document.getElementById("gExitBtn");
@@ -519,20 +717,21 @@
     const lbWins = document.getElementById("lbWins");
     const lbLosses = document.getElementById("lbLosses");
 
-    let roomCode = makeMatchCode();
-    let isFriendMode = false;
+    let activeMatchKey = "";
+    let activeMatchRef = null;
+    let queueRef = null;
+    let friendInvitesRef = null;
+    let currentModeType = "public";
     let peerInfo = { id: "", name: "" };
-    let meAgreed = false;
-    let peerAgreed = false;
-    let roomBlocked = false;
+    let searchedTarget = null;
 
     let myPts = 0;
     let peerPts = 0;
     let remainSec = DURATION_SEC;
     let inMatch = false;
     let matchOver = false;
+    let matchStartedByTimerBtn = false;
     let lastFrameTime = performance.now();
-    let activeRoomRef = null;
 
     function refreshHub() {
       hubErrMsg.textContent = "";
@@ -540,9 +739,10 @@
       hubStatusInfo.innerHTML = `
         <div><strong>អ្នកលេង៖</strong> ${session.name}</div>
         <div><strong>ID៖</strong> <span class="id-val">${session.id}</span></div>
-        <div><strong>ទម្រង់ប្រកួត៖</strong> 1 vs 1 តែប៉ុណ្ណោះ (បិទមិនឱ្យជ្រៀត ឬចូលពេលកំពុងលេង)</div>
+        <div><strong>មុខងារ៖</strong> 1 vs 1 • Top 50 ចំណាត់ថ្នាក់ • ពិន្ទុបង្រួម K/M/B/T</div>
       `;
       renderLeaderboards();
+      renderPresenceList();
     }
 
     function renderLeaderboards() {
@@ -550,18 +750,52 @@
 
       lbPoints.innerHTML = [...rows]
         .sort((a, b) => (b.points || 0) - (a.points || 0))
-        .map((r, i) => `<div class="lb-row"><span>#${i + 1} ${r.name} (${r.id})</span><strong>${(r.points || 0).toLocaleString()} ពិន្ទុ</strong></div>`)
+        .slice(0, LEADERBOARD_LIMIT)
+        .map((r, i) => `<div class="lb-row"><span>#${i + 1} ${r.name} (${r.id})</span><strong>${formatCompactNum(r.points)} ពិន្ទុ</strong></div>`)
         .join("") || `<div style="font-size:12px;color:#9ab0d6;">មិនទាន់មានទិន្នន័យ</div>`;
 
       lbWins.innerHTML = [...rows]
         .sort((a, b) => (b.wins || 0) - (a.wins || 0))
+        .slice(0, LEADERBOARD_LIMIT)
         .map((r, i) => `<div class="lb-row"><span>#${i + 1} ${r.name} (${r.id})</span><strong>${r.wins || 0} ដងឈ្នះ</strong></div>`)
         .join("") || `<div style="font-size:12px;color:#9ab0d6;">មិនទាន់មានទិន្នន័យ</div>`;
 
       lbLosses.innerHTML = [...rows]
         .sort((a, b) => (b.losses || 0) - (a.losses || 0))
+        .slice(0, LEADERBOARD_LIMIT)
         .map((r, i) => `<div class="lb-row"><span>#${i + 1} ${r.name} (${r.id})</span><strong>${r.losses || 0} ដងចាញ់</strong></div>`)
         .join("") || `<div style="font-size:12px;color:#9ab0d6;">មិនទាន់មានទិន្នន័យ</div>`;
+    }
+
+    function stopAllListenersAndLeave() {
+      inMatch = false;
+      matchOver = false;
+      matchStartedByTimerBtn = false;
+
+      if (queueRef) {
+        queueRef.child(session.id).remove();
+        queueRef.off();
+        queueRef = null;
+      }
+      if (friendInvitesRef) {
+        friendInvitesRef.off();
+        friendInvitesRef = null;
+      }
+      if (activeMatchRef) {
+        if (activeMatchKey) {
+          db?.ref(`raceActiveMatches/${activeMatchKey}/players/${session.id}`).remove();
+        }
+        activeMatchRef.off();
+        activeMatchRef = null;
+      }
+      activeMatchKey = "";
+      setMyPresence(false);
+    }
+
+    function returnToLobbyClean() {
+      stopAllListenersAndLeave();
+      refreshHub();
+      openScreen(lobbyHubScreen);
     }
 
     enterWithCodeBtn.addEventListener("click", () => {
@@ -599,6 +833,7 @@
       ensureStatRecord(accId, accObj.name);
       persistSession();
       syncCloud();
+      setMyPresence(false);
       refreshHub();
       openScreen(lobbyHubScreen);
     });
@@ -645,6 +880,7 @@
       session = { id: targetId, name: freshName, loggedIn: true };
       persistSession();
       syncCloud();
+      setMyPresence(false);
 
       createFreshCodeInput.value = "";
       newCodeCreatorBox.style.display = "none";
@@ -654,7 +890,7 @@
 
     hubSwitchAccBtn.addEventListener("click", () => {
       if (inMatch) return;
-      cleanupRoomListener(false);
+      stopAllListenersAndLeave();
       session.loggedIn = false;
       persistSession();
       loginCodeInput.value = "";
@@ -664,10 +900,32 @@
       openScreen(authScreen);
     });
 
-    hubProfileBtn.addEventListener("click", () => {
-      if (inMatch) return;
+    function renderMyProfileDetails() {
+      ensureStatRecord(session.id, session.name);
+      const myStat = cloudState.stats[session.id] || {};
       profDisplayName.textContent = session.name;
       profDisplayId.textContent = session.id;
+      profTotalMedals.textContent = myStat.medals || 0;
+
+      const historyObj = cloudState.medalHistory?.[session.id] || {};
+      const entries = Object.values(historyObj);
+      if (!entries.length) {
+        receivedMedalsList.innerHTML = `<div style="color:#9ab0d6;">មិនទាន់មានអ្នកណាឱ្យមេដៃមកអ្នកនៅឡើយទេ</div>`;
+      } else {
+        receivedMedalsList.innerHTML = entries
+          .map((item) => `
+            <div class="lb-row">
+              <span>🏅 <strong>${item.fromName || item.fromId}</strong> (${item.fromId})</span>
+              <span>${item.date || ""} • +${item.count || 1} មេដៃ</span>
+            </div>
+          `)
+          .join("");
+      }
+    }
+
+    hubProfileBtn.addEventListener("click", () => {
+      if (inMatch) return;
+      renderMyProfileDetails();
       profEditNameInput.value = session.name;
       profSavedMsg.textContent = "";
       openScreen(myProfScreen);
@@ -683,7 +941,8 @@
       ensureStatRecord(session.id, updatedName);
       persistSession();
       syncCloud();
-      profDisplayName.textContent = updatedName;
+      setMyPresence(false);
+      renderMyProfileDetails();
       profSavedMsg.textContent = "បានកែឈ្មោះរួចរាល់";
       refreshHub();
     });
@@ -693,272 +952,297 @@
       openScreen(lobbyHubScreen);
     });
 
-    function renderPeerProfile() {
-      peerMedalStatus.textContent = "";
-      if (!peerInfo.id) {
-        peerProfCard.innerHTML = `<div>មិនទាន់មានគូប្រកួត 1 vs 1 នៅឡើយទេ</div>`;
-        sendDailyMedalBtn.disabled = true;
+    function findAccountByNameOrId(queryStr) {
+      const q = queryStr.trim().toLowerCase();
+      if (!q) return null;
+
+      for (const [id, acc] of Object.entries(cloudState.accounts || {})) {
+        if (id.toLowerCase() === q || (acc.name && acc.name.toLowerCase().includes(q))) {
+          ensureStatRecord(id, acc.name);
+          return { id, name: acc.name || id };
+        }
+      }
+
+      for (const [id, st] of Object.entries(cloudState.stats || {})) {
+        if (id.toLowerCase() === q || (st.name && st.name.toLowerCase().includes(q))) {
+          return { id, name: st.name || id };
+        }
+      }
+      return null;
+    }
+
+    function renderSearchedProfile() {
+      searchMedalMsg.textContent = "";
+      searchMedalErr.textContent = "";
+
+      if (!searchedTarget) {
+        foundProfileCard.innerHTML = `<div>មិនទាន់បានស្វែងរក Profile ណាមួយនៅឡើយទេ</div>`;
+        giveMedalToSearchedBtn.disabled = true;
         return;
       }
 
-      ensureStatRecord(peerInfo.id, peerInfo.name);
-      const p = cloudState.stats[peerInfo.id];
+      ensureStatRecord(searchedTarget.id, searchedTarget.name);
+      const st = cloudState.stats[searchedTarget.id];
       const day = todayStr();
-      const myGiveKey = `${session.id}_${peerInfo.id}_${day}`;
-      const peerGiveKey = `${peerInfo.id}_${session.id}_${day}`;
+      const giveKey = `${session.id}_${searchedTarget.id}_${day}`;
+      const alreadyGaveToday = !!cloudState.medals[giveKey];
 
-      const gaveToday = !!cloudState.medals[myGiveKey];
-      const receivedToday = !!cloudState.medals[peerGiveKey];
-
-      peerProfCard.innerHTML = `
-        <div><strong>ឈ្មោះ៖</strong> ${p.name} (${peerInfo.id})</div>
-        <div><strong>មេដៃ៖</strong> 🏅 ${p.medals || 0}</div>
-        <div><strong>ពិន្ទុ៖</strong> ${(p.points || 0).toLocaleString()}</div>
-        <div><strong>ឈ្នះ / ចាញ់៖</strong> ${p.wins || 0} ឈ្នះ • ${p.losses || 0} ចាញ់</div>
-        <div><strong>ថ្ងៃនេះ (${day})៖</strong> យើងឱ្យគេ ${gaveToday ? '<span class="ok">រួចហើយ (1/1)</span>' : '<span class="wait">មិនទាន់ឱ្យ (0/1)</span>'} • គេឱ្យយើង ${receivedToday ? '<span class="ok">រួចហើយ</span>' : '<span class="wait">មិនទាន់ឱ្យ</span>'}</div>
+      foundProfileCard.innerHTML = `
+        <div><strong>ឈ្មោះ៖</strong> ${st.name}</div>
+        <div><strong>ID៖</strong> <span class="id-val">${searchedTarget.id}</span></div>
+        <div><strong>មេដៃសរុប៖</strong> 🏅 ${st.medals || 0}</div>
+        <div><strong>ពិន្ទុ / ឈ្នះ / ចាញ់៖</strong> ${formatCompactNum(st.points)} ពិន្ទុ • ${st.wins || 0} ឈ្នះ • ${st.losses || 0} ចាញ់</div>
+        <div><strong>ស្ថានភាពថ្ងៃនេះ (${day})៖</strong> ${alreadyGaveToday ? '<span class="ok">បានឱ្យមេដៃរួចហើយ (1/1)</span>' : '<span class="wait">មិនទាន់ឱ្យ (0/1)</span>'}</div>
       `;
 
-      sendDailyMedalBtn.disabled = gaveToday;
-      sendDailyMedalBtn.textContent = gaveToday ? "បានឱ្យមេដៃថ្ងៃនេះរួចហើយ (១/ថ្ងៃ)" : "ឱ្យមេដៃ (១ ដង/ថ្ងៃ)";
+      giveMedalToSearchedBtn.disabled = alreadyGaveToday;
+      giveMedalToSearchedBtn.textContent = alreadyGaveToday
+        ? "បានឱ្យមេដៃថ្ងៃនេះរួចហើយ (១/ថ្ងៃ)"
+        : `ឱ្យមេដៃទៅ ${st.name} (១ ដង/ថ្ងៃ)`;
     }
 
-    hubPeerProfileBtn.addEventListener("click", () => {
+    hubSearchMedalBtn.addEventListener("click", () => {
       if (inMatch) return;
-      renderPeerProfile();
-      openScreen(peerProfScreen);
+      searchProfileInput.value = "";
+      searchedTarget = null;
+      renderSearchedProfile();
+      openScreen(searchMedalScreen);
     });
 
-    sendDailyMedalBtn.addEventListener("click", () => {
-      if (!peerInfo.id) return;
+    searchProfileBtn.addEventListener("click", () => {
+      const q = searchProfileInput.value.trim();
+      if (!q) {
+        searchMedalErr.textContent = "សូមវាយឈ្មោះ ឬ ID Account ដើម្បីស្វែងរក";
+        return;
+      }
+      const found = findAccountByNameOrId(q);
+      if (!found) {
+        searchedTarget = null;
+        foundProfileCard.innerHTML = `<div>រកមិនឃើញ Profile ដែលមានឈ្មោះ ឬ ID «${q}» ទេ</div>`;
+        giveMedalToSearchedBtn.disabled = true;
+        searchMedalErr.textContent = "រកមិនឃើញ Profile ទេ";
+        return;
+      }
+      searchedTarget = found;
+      renderSearchedProfile();
+    });
+
+    giveMedalToSearchedBtn.addEventListener("click", () => {
+      if (!searchedTarget) return;
       const day = todayStr();
-      const myGiveKey = `${session.id}_${peerInfo.id}_${day}`;
-      if (cloudState.medals[myGiveKey]) {
-        peerMedalStatus.textContent = "ថ្ងៃនេះអ្នកបានឱ្យមេដៃទៅអ្នកនេះម្តងរួចហើយ";
+      const giveKey = `${session.id}_${searchedTarget.id}_${day}`;
+      if (cloudState.medals[giveKey]) {
+        searchMedalErr.textContent = "ថ្ងៃនេះអ្នកបានឱ្យមេដៃទៅ Profile នេះរួចហើយ";
         return;
       }
-      ensureStatRecord(peerInfo.id, peerInfo.name);
-      cloudState.stats[peerInfo.id].medals = (cloudState.stats[peerInfo.id].medals || 0) + 1;
-      cloudState.medals[myGiveKey] = true;
+
+      ensureStatRecord(searchedTarget.id, searchedTarget.name);
+      cloudState.stats[searchedTarget.id].medals = (cloudState.stats[searchedTarget.id].medals || 0) + 1;
+      cloudState.medals[giveKey] = true;
+
+      if (!cloudState.medalHistory) cloudState.medalHistory = {};
+      if (!cloudState.medalHistory[searchedTarget.id]) cloudState.medalHistory[searchedTarget.id] = {};
+      const histKey = `${session.id}_${day}`;
+      const prevHist = cloudState.medalHistory[searchedTarget.id][histKey];
+      cloudState.medalHistory[searchedTarget.id][histKey] = {
+        fromId: session.id,
+        fromName: session.name,
+        date: day,
+        count: (prevHist?.count || 0) + 1
+      };
+
       syncCloud();
-      renderPeerProfile();
-      peerMedalStatus.textContent = `បានឱ្យមេដៃ ១ ទៅ ${peerInfo.name} សម្រាប់ថ្ងៃនេះ!`;
+      renderSearchedProfile();
+      searchMedalMsg.textContent = `បានឱ្យមេដៃ ១ ទៅ ${searchedTarget.name} (${searchedTarget.id}) រួចរាល់!`;
     });
 
-    peerProfBackBtn.addEventListener("click", () => {
+    searchBackLobbyBtn.addEventListener("click", () => {
       refreshHub();
       openScreen(lobbyHubScreen);
     });
 
-    function cleanupRoomListener(removeSelf = true) {
-      if (activeRoomRef) {
-        if (removeSelf && !roomBlocked) {
-          activeRoomRef.child(`players/${session.id}`).remove();
-        }
-        activeRoomRef.off();
-        activeRoomRef = null;
-      }
-    }
-
-    // ស្វែងរកបន្ទប់ 1 vs 1 ដែលមានអ្នកលេង 1 នាក់ និងមិនទាន់កំពុងលេង
-    async function findOrCreate1v1Room() {
-      if (!db) return null;
-      const snap = await db.ref("raceRooms").once("value");
-      const allRooms = snap.val() || {};
-
-      for (const [code, room] of Object.entries(allRooms)) {
-        if (!room || room.isPrivate || room.status === "playing") continue;
-        const players = Object.values(room.players || {});
-        if (players.length === 1 && players[0].id !== session.id) {
-          return code;
-        }
-      }
-      return makeMatchCode();
-    }
-
-    function attach1v1Room(code, isPrivate = false) {
-      if (!db) return;
-      cleanupRoomListener(true);
-      roomBlocked = false;
-      roomErrMsg.textContent = "";
-      activeRoomRef = db.ref(`raceRooms/${code}`);
-
-      activeRoomRef.once("value", (initSnap) => {
-        const currentRoom = initSnap.val() || {};
-        const existingPlayers = Object.values(currentRoom.players || {});
-        const alreadyIn = existingPlayers.some((p) => p.id === session.id);
-
-        if (!alreadyIn && (existingPlayers.length >= MAX_PLAYERS_PER_MATCH || currentRoom.status === "playing")) {
-          roomBlocked = true;
-          roomErrMsg.textContent = currentRoom.status === "playing"
-            ? "បន្ទប់នេះកំពុងប្រកួត — មិនអាចចូលជ្រៀត ឬបន្តពីក្រោយបានទេ។"
-            : "បន្ទប់ 1 vs 1 នេះមានអ្នកលេងគ្រប់ ២ នាក់រួចហើយ — មិនអាចចូលជ្រៀតបានទេ។";
-          agreeMeBtn.disabled = true;
-          launchMatchBtn.disabled = true;
-          return;
-        }
-
-        const updates = {
-          [`players/${session.id}`]: {
-            id: session.id,
-            name: session.name,
-            score: 0,
-            ready: false
-          }
-        };
-        if (isPrivate && !currentRoom.isPrivate) {
-          updates.isPrivate = true;
-        }
-        if (!currentRoom.status) {
-          updates.status = "waiting";
-        }
-        activeRoomRef.update(updates);
-      });
-
-      activeRoomRef.on("value", (snap) => {
-        if (roomBlocked) return;
-        const room = snap.val();
-        if (!room) return;
-
-        const playersObj = room.players || {};
-        const mine = playersObj[session.id];
-        const others = Object.values(playersObj).filter((p) => p.id !== session.id);
-
-        // ប្រសិនបើអ្នកលេងទី 3 ចូលជ្រៀតចូលមកក្នុងបន្ទប់ដែលមាន 2 នាក់ ឬកំពុងលេង ឱ្យច្រានចេញភ្លាម
-        if (!mine && (Object.keys(playersObj).length >= MAX_PLAYERS_PER_MATCH || room.status === "playing")) {
-          roomBlocked = true;
-          roomErrMsg.textContent = "បន្ទប់នេះកំពុងប្រកួត ឬពេញ 1 vs 1 រួចហើយ — មិនអាចចូលបានទេ។";
-          agreeMeBtn.disabled = true;
-          launchMatchBtn.disabled = true;
-          return;
-        }
-
-        if (others.length > 0) {
-          peerInfo = { id: others[0].id, name: others[0].name };
-          peerAgreed = !!others[0].ready;
-          peerPts = Number(others[0].score || 0);
-        } else {
-          peerInfo = { id: "", name: "" };
-          peerAgreed = false;
-          peerPts = 0;
-        }
-
-        meAgreed = mine ? !!mine.ready : false;
-        updateRoom1v1UI();
-
-        const hasFull1v1 = Boolean(peerInfo.id);
-        if (room.status === "playing" && hasFull1v1 && !inMatch && !matchOver) {
-          startLiveGame();
-        }
-        if (inMatch) {
-          gPeerScoreEl.textContent = Math.floor(peerPts).toLocaleString();
-        }
-      });
-    }
-
-    function updateRoom1v1UI() {
-      roomCodeTxt.textContent = roomCode;
-      const hasPeer = Boolean(peerInfo.id);
-
-      const peerLine = hasPeer
-        ? `${peerInfo.name} (${peerInfo.id}) — ${peerAgreed ? '<span class="ok">✓ យល់ព្រមហើយ</span>' : '<span class="wait">⏳ មិនទាន់យល់ព្រម</span>'}`
-        : `<span class="wait">⏳ កំពុងរង់ចាំគូប្រកួត 1 vs 1 ចូលបន្ទប់...</span>`;
-
-      roomConsentPanel.innerHTML = `
-        <div><strong>អ្នក (${session.name} • ${session.id})៖</strong> ${meAgreed ? '<span class="ok">✓ យល់ព្រមហើយ</span>' : '<span class="wait">⏳ មិនទាន់យល់ព្រម</span>'}</div>
-        <div><strong>គូប្រកួត (1 vs 1)៖</strong> ${peerLine}</div>
-      `;
-
-      agreeMeBtn.disabled = !hasPeer || roomBlocked;
-      if (!hasPeer) {
-        agreeMeBtn.textContent = "ខ្ញុំយល់ព្រម (រង់ចាំគូ 1 vs 1)";
-      } else {
-        agreeMeBtn.textContent = meAgreed ? "✓ ខ្ញុំយល់ព្រមហើយ (ចុចបោះបង់)" : "ខ្ញុំយល់ព្រម";
+    function bind1v1Match(matchKey, opponentId, opponentName, modeType) {
+      if (!db || inMatch) return;
+      if (queueRef) {
+        queueRef.child(session.id).remove();
+        queueRef.off();
+        queueRef = null;
       }
 
-      const canStart1v1 = hasPeer && meAgreed && peerAgreed && !roomBlocked;
-      launchMatchBtn.disabled = !canStart1v1;
-      launchMatchBtn.textContent = canStart1v1
-        ? "ចាប់ផ្តើមប្រកួត 1 vs 1"
-        : "ចាប់ផ្តើមប្រកួត 1 vs 1 (ត្រូវមានគូ & ព្រមទាំងពីរ)";
-    }
-
-    async function openFriend1v1Room(customCode = "") {
-      if (!hasFirebase) {
-        hubErrMsg.textContent = "មិនទាន់ភ្ជាប់ Firebase Database";
-        return;
-      }
-      isFriendMode = true;
-      friendRoomControls.style.display = "block";
-      matchRoomTitle.textContent = "លេង 1 vs 1 តាមកូដ";
-      roomCode = customCode || makeMatchCode();
-      roomCodeInput.value = roomCode;
-      meAgreed = false;
-      peerAgreed = false;
+      activeMatchKey = matchKey;
+      currentModeType = modeType;
+      peerInfo = { id: opponentId, name: opponentName };
       matchOver = false;
+      matchStartedByTimerBtn = false;
 
-      attach1v1Room(roomCode, true);
-      updateRoom1v1UI();
-      openScreen(matchRoomScreen);
+      const matchRef = db.ref(`raceActiveMatches/${matchKey}`);
+      activeMatchRef = matchRef;
+
+      matchRef.once("value", (snap) => {
+        const existing = snap.val() || {};
+        const players = existing.players || {};
+        const isParticipant = Boolean(players[session.id]) || existing.p1 === session.id || existing.p2 === session.id;
+
+        if (!isParticipant && Object.keys(players).length >= 2) {
+          pubQueueErr.textContent = "ការប្រកួត 1 vs 1 នេះកំពុងដំណើរការរួចហើយ — មិនអាចចូលជ្រៀតបានទេ។";
+          return;
+        }
+
+        matchRef.child(`players/${session.id}`).set({
+          id: session.id,
+          name: session.name,
+          score: 0
+        });
+        matchRef.child(`players/${session.id}`).onDisconnect().remove();
+        if (!existing.p1) matchRef.child("p1").set(session.id);
+        if (!existing.p2 && existing.p1 && existing.p1 !== session.id) matchRef.child("p2").set(session.id);
+
+        preMatchInfoPanel.innerHTML = `
+          <div><strong>របៀប៖</strong> ${modeType === "public" ? "Public Auto 1 vs 1" : "Add ID មិត្តភក្តិ 1 vs 1"}</div>
+          <div><strong>អ្នក៖</strong> ${session.name} (${session.id})</div>
+          <div><strong>គូប្រកួត៖</strong> ${opponentName} (${opponentId})</div>
+        `;
+        openScreen(preMatchSetupScreen);
+      });
+
+      matchRef.on("value", (snap) => {
+        const data = snap.val();
+        if (!data) return;
+        const players = data.players || {};
+        const other = Object.values(players).find((p) => p.id !== session.id);
+        if (other) {
+          peerInfo = { id: other.id, name: other.name };
+          peerPts = Number(other.score || 0);
+          if (inMatch) {
+            gPeerScoreEl.textContent = formatCompactNum(peerPts);
+          }
+        }
+        if (data.status === "playing" && !inMatch && !matchOver && matchStartedByTimerBtn) {
+          beginCountingAndTapping();
+        }
+      });
     }
 
-    hubFind1v1Btn.addEventListener("click", async () => {
+    hubAutoPublicBtn.addEventListener("click", async () => {
       if (!hasFirebase) {
         hubErrMsg.textContent = "មិនទាន់ភ្ជាប់ Firebase Database";
         return;
       }
-      hubFind1v1Btn.disabled = true;
-      hubErrMsg.textContent = "";
-      try {
-        const matchedCode = await findOrCreate1v1Room();
-        isFriendMode = false;
-        friendRoomControls.style.display = "none";
-        matchRoomTitle.textContent = "ផ្គូផ្គង 1 vs 1";
-        roomCode = matchedCode || makeMatchCode();
-        meAgreed = false;
-        peerAgreed = false;
-        matchOver = false;
+      stopAllListenersAndLeave();
+      setMyPresence(true);
+      pubMyIdTxt.textContent = session.id;
+      pubQueueErr.textContent = "";
+      pubQueueStatus.innerHTML = `<span class="wait">⏳ កំពុងស្វែងរកអ្នកលេងពិត 1 vs 1...</span>`;
+      openScreen(publicQueueScreen);
 
-        attach1v1Room(roomCode, false);
-        updateRoom1v1UI();
-        openScreen(matchRoomScreen);
-      } finally {
-        hubFind1v1Btn.disabled = false;
+      queueRef = db.ref("racePublicQueue");
+      const snap = await queueRef.once("value");
+      const waitingList = snap.val() || {};
+      const waitingCandidate = Object.values(waitingList).find((item) => item && item.id !== session.id);
+
+      if (waitingCandidate) {
+        const pairKey = [session.id, waitingCandidate.id].sort().join("_");
+        await queueRef.child(waitingCandidate.id).remove();
+        await db.ref(`racePublicPair/${waitingCandidate.id}`).set({
+          matchKey: pairKey,
+          peerId: session.id,
+          peerName: session.name,
+          createdAt: Date.now()
+        });
+        bind1v1Match(pairKey, waitingCandidate.id, waitingCandidate.name, "public");
+      } else {
+        await queueRef.child(session.id).set({
+          id: session.id,
+          name: session.name,
+          joinedAt: Date.now()
+        });
+        queueRef.child(session.id).onDisconnect().remove();
+
+        const pairListenerRef = db.ref(`racePublicPair/${session.id}`);
+        pairListenerRef.on("value", async (pairSnap) => {
+          const pairData = pairSnap.val();
+          if (pairData && pairData.matchKey) {
+            pairListenerRef.off();
+            await pairListenerRef.remove();
+            bind1v1Match(pairData.matchKey, pairData.peerId, pairData.peerName, "public");
+          }
+        });
       }
     });
 
-    hubFriend1v1Btn.addEventListener("click", () => {
-      openFriend1v1Room(makeMatchCode());
+    cancelPublicQueueBtn.addEventListener("click", () => {
+      returnToLobbyClean();
     });
 
-    newMatchCodeBtn.addEventListener("click", () => {
-      openFriend1v1Room(makeMatchCode());
+    hubOpenAddIdBtn.addEventListener("click", () => {
+      if (!hasFirebase) {
+        hubErrMsg.textContent = "មិនទាន់ភ្ជាប់ Firebase Database";
+        return;
+      }
+      stopAllListenersAndLeave();
+      setMyPresence(true);
+      friendMyIdTxt.textContent = session.id;
+      friendTargetIdInput.value = "";
+      friendInviteMsg.textContent = "";
+      friendInviteErr.textContent = "";
+      friendInvitePanel.innerHTML = `<div><strong>ស្ថានភាពការ Add ID៖</strong> <span class="wait">វាយ ID មិត្តភក្តិដើម្បីផ្គូផ្គង 1 vs 1 ឬរង់ចាំមិត្ត Add ID របស់អ្នក។</span></div>`;
+      openScreen(addFriendIdScreen);
+
+      friendInvitesRef = db.ref(`raceFriendInvites/${session.id}`);
+      friendInvitesRef.on("value", (snap) => {
+        const inv = snap.val();
+        if (inv && inv.fromId && inv.matchKey) {
+          friendInviteMsg.textContent = `${inv.fromName} (${inv.fromId}) បាន Add ID ផ្គូផ្គង 1 vs 1 ជាមួយអ្នក!`;
+          bind1v1Match(inv.matchKey, inv.fromId, inv.fromName, "friend");
+        }
+      });
     });
 
-    joinByMatchCodeBtn.addEventListener("click", () => {
-      const enteredCode = roomCodeInput.value.trim().toUpperCase();
-      if (!enteredCode) return;
-      openFriend1v1Room(enteredCode);
+    addFriendSubmitBtn.addEventListener("click", async () => {
+      friendInviteErr.textContent = "";
+      friendInviteMsg.textContent = "";
+      const targetId = friendTargetIdInput.value.trim().toUpperCase();
+      if (!targetId) {
+        friendInviteErr.textContent = "សូមបញ្ចូល ID មិត្តភក្តិ (ឧទាហរណ៍៖ ID-123456)";
+        return;
+      }
+      if (targetId === session.id) {
+        friendInviteErr.textContent = "មិនអាច Add ID ខ្លួនឯងដើម្បីលេង 1 vs 1 បានទេ";
+        return;
+      }
+
+      const targetAcc = cloudState.accounts[targetId];
+      const targetStat = cloudState.stats[targetId];
+      const targetName = targetAcc?.name || targetStat?.name || targetId;
+      const pairKey = [session.id, targetId].sort().join("_");
+
+      await db.ref(`raceFriendInvites/${targetId}`).set({
+        fromId: session.id,
+        fromName: session.name,
+        matchKey: pairKey,
+        createdAt: Date.now()
+      });
+
+      friendInviteMsg.textContent = `បាន Add ID ${targetId} (${targetName}) រួចរាល់ — កំពុងចូលបន្ទប់ត្រៀម 1 vs 1...`;
+      bind1v1Match(pairKey, targetId, targetName, "friend");
     });
 
-    agreeMeBtn.addEventListener("click", () => {
-      if (!activeRoomRef || !peerInfo.id || roomBlocked) return;
-      meAgreed = !meAgreed;
-      activeRoomRef.child(`players/${session.id}/ready`).set(meAgreed);
+    backFromFriendAddBtn.addEventListener("click", () => {
+      returnToLobbyClean();
     });
 
-    launchMatchBtn.addEventListener("click", () => {
-      if (!activeRoomRef || !peerInfo.id || !meAgreed || !peerAgreed || roomBlocked) return;
-      activeRoomRef.update({ status: "playing", startedAt: Date.now() });
-      startLiveGame();
+    confirmDurationStartBtn.addEventListener("click", () => {
+      if (!activeMatchRef) return;
+      matchStartedByTimerBtn = true;
+      activeMatchRef.update({ status: "playing", durationSec: DURATION_SEC, startedAt: Date.now() });
+      beginCountingAndTapping();
     });
 
-    backToHubBtn.addEventListener("click", () => {
-      cleanupRoomListener(true);
-      refreshHub();
-      openScreen(lobbyHubScreen);
+    cancelPreMatchBtn.addEventListener("click", () => {
+      returnToLobbyClean();
     });
 
-    function startLiveGame() {
+    function beginCountingAndTapping() {
       if (!peerInfo.id) return;
       myPts = 0;
       peerPts = 0;
@@ -966,6 +1250,7 @@
       inMatch = true;
       matchOver = false;
       lastFrameTime = performance.now();
+      setMyPresence(true);
 
       gMyLabel.textContent = `ពិន្ទុ ${session.name}`;
       gPeerLabel.textContent = `ពិន្ទុ ${peerInfo.name}`;
@@ -973,10 +1258,11 @@
       gPeerScoreEl.textContent = "0";
       gTimerEl.textContent = DURATION_SEC.toFixed(1);
       gTapBtn.disabled = false;
+      gLeaveNowBtn.style.display = "inline-block";
       gEndBar.style.display = "none";
 
-      if (activeRoomRef) {
-        activeRoomRef.child(`players/${session.id}/score`).set(0);
+      if (activeMatchRef) {
+        activeMatchRef.child(`players/${session.id}/score`).set(0);
       }
 
       openScreen(liveGameScreen);
@@ -986,31 +1272,30 @@
       playTapSound();
       if (!inMatch || matchOver) return;
       myPts += PTS_PER_CLICK;
-      gMyScoreEl.textContent = Math.floor(myPts).toLocaleString();
-      if (activeRoomRef) {
-        activeRoomRef.child(`players/${session.id}/score`).set(Math.floor(myPts));
+      gMyScoreEl.textContent = formatCompactNum(myPts);
+      if (activeMatchRef) {
+        activeMatchRef.child(`players/${session.id}/score`).set(Math.floor(myPts));
       }
     });
 
-    function endLiveGame() {
+    function finishMatchAndRecord() {
       if (matchOver) return;
       matchOver = true;
       inMatch = false;
       remainSec = 0;
       gTimerEl.textContent = "0.0";
       gTapBtn.disabled = true;
+      gLeaveNowBtn.style.display = "none";
 
-      if (activeRoomRef) {
-        activeRoomRef.update({ status: "finished" });
-        activeRoomRef.child(`players/${session.id}/ready`).set(false);
-        activeRoomRef.child(`players/${session.id}/score`).set(0);
+      if (activeMatchRef) {
+        activeMatchRef.update({ status: "finished" });
+        activeMatchRef.child(`players/${session.id}/score`).set(0);
       }
 
       const finalMe = Math.floor(myPts);
       const finalPeer = Math.floor(peerPts);
       const iWon = finalMe >= finalPeer;
 
-      // បូកពិន្ទុ និងឈ្នះ/ចាញ់ តែសម្រាប់ Account ខ្លួនឯងប៉ុណ្ណោះ (មិនបូកជាន់គ្នា)
       ensureStatRecord(session.id, session.name);
       cloudState.stats[session.id].points = (cloudState.stats[session.id].points || 0) + finalMe;
       if (iWon) {
@@ -1025,40 +1310,26 @@
       gEndBar.style.display = "block";
       gEndResult.style.color = iWon ? "#69f0ae" : "#ff8a80";
       gEndResult.textContent = iWon
-        ? `🏆 ${session.name} ឈ្នះ! (${finalMe} vs ${finalPeer})`
-        : `❌ ${session.name} ចាញ់! (${finalMe} vs ${finalPeer})`;
+        ? `🏆 ${session.name} ឈ្នះ! (+${formatCompactNum(finalMe)} ពិន្ទុ • +1 ឈ្នះ)`
+        : `❌ ${session.name} ចាញ់! (+${formatCompactNum(finalMe)} ពិន្ទុ • +1 ចាញ់)`;
     }
 
+    gLeaveNowBtn.addEventListener("click", () => {
+      returnToLobbyClean();
+    });
+
     gExitBtn.addEventListener("click", () => {
-      inMatch = false;
-      matchOver = false;
-      cleanupRoomListener(true);
-      refreshHub();
-      openScreen(lobbyHubScreen);
+      returnToLobbyClean();
     });
 
     gContinueBtn.addEventListener("click", () => {
-      if (!peerInfo.id) {
-        roomErrMsg.textContent = "គូប្រកួតបានចាកចេញពីបន្ទប់ 1 vs 1 ហើយ។";
-        friendRoomControls.style.display = isFriendMode ? "block" : "none";
-        meAgreed = false;
-        peerAgreed = false;
-        matchOver = false;
-        updateRoom1v1UI();
-        openScreen(matchRoomScreen);
-        return;
+      if (!matchOver) return;
+      stopAllListenersAndLeave();
+      if (currentModeType === "friend") {
+        hubOpenAddIdBtn.click();
+      } else {
+        hubAutoPublicBtn.click();
       }
-      meAgreed = false;
-      peerAgreed = false;
-      matchOver = false;
-      if (activeRoomRef) {
-        activeRoomRef.update({ status: "waiting" });
-        activeRoomRef.child(`players/${session.id}`).update({ ready: false, score: 0 });
-      }
-      friendRoomControls.style.display = "none";
-      matchRoomTitle.textContent = "លេងមួយវគ្គទៀត (1 vs 1)";
-      updateRoom1v1UI();
-      openScreen(matchRoomScreen);
     });
 
     function gameLoop(now) {
@@ -1069,7 +1340,7 @@
         remainSec = Math.max(0, remainSec - dt);
         gTimerEl.textContent = remainSec.toFixed(1);
         if (remainSec <= 0) {
-          endLiveGame();
+          finishMatchAndRecord();
         }
       }
 
@@ -1078,7 +1349,9 @@
 
     loginNameInput.value = session.name || "";
     renderLeaderboards();
+    renderPresenceList();
     if (session.loggedIn && session.name) {
+      setMyPresence(false);
       refreshHub();
       openScreen(lobbyHubScreen);
     } else {
