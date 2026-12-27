@@ -477,7 +477,7 @@
     }
 
     const DURATION_SEC = 30.0;
-    const IDLE_LIMIT_SEC = 8.0; // កំណត់ 8 វិនាទី បើអត់ចុចប៊ូតុងឱ្យចាញ់
+    const IDLE_LIMIT_SEC = 8.0;
     const PTS_PER_CLICK = 2;
     const LEADERBOARD_LIMIT = 50;
     const ONLINE_WINDOW_MS = 25000;
@@ -745,6 +745,7 @@
 
     let activeMatchKey = "";
     let activeMatchRef = null;
+    let activePlayerRef = null;
     let queueRef = null;
     let pairListenerRef = null;
     let searchTickerInterval = null;
@@ -827,6 +828,10 @@
           sentInviteTargetId = "";
         }
         friendAcceptedWatchRef = null;
+      }
+      if (activePlayerRef) {
+        activePlayerRef.onDisconnect().cancel();
+        activePlayerRef = null;
       }
       if (activeMatchRef) {
         if (activeMatchKey) {
@@ -1158,22 +1163,20 @@
 
       const startAt = forcedStartAt || Date.now();
       matchStartedAt = startAt;
-      lastTapAt = Date.now(); // ចាប់ផ្តើមរាប់ 8.0s ពីពេលចូលលេង
+      lastTapAt = Date.now();
 
       const matchRef = db.ref(`raceActiveMatches/${matchKey}`);
       activeMatchRef = matchRef;
+      const myPlayerRef = matchRef.child(`players/${session.id}`);
+      activePlayerRef = myPlayerRef;
 
-      if (forcedStartAt) {
-        matchRef.update({ status: "playing", startedAt: startAt, durationSec: DURATION_SEC });
-      }
-
-      matchRef.child(`players/${session.id}`).set({
+      myPlayerRef.set({
         id: session.id,
         name: session.name,
         score: 0,
         leftEarly: false
       });
-      matchRef.child(`players/${session.id}`).onDisconnect().update({ leftEarly: true });
+      myPlayerRef.onDisconnect().update({ leftEarly: true });
 
       gMyLabel.textContent = `ពិន្ទុ ${session.name}`;
       gPeerLabel.textContent = `ពិន្ទុ ${peerInfo.name}`;
@@ -1202,7 +1205,7 @@
           peerPts = Number(other.score || 0);
           if (inMatch) {
             gPeerScoreEl.textContent = formatCompactNum(peerPts);
-            if (other.leftEarly && !matchOver) {
+            if (other.leftEarly && !matchOver && (Date.now() - matchStartedAt > 800)) {
               finishMatchOutcome(true, "គូប្រកួតបានចេញ ឬអត់ចុច 8s!");
             }
           }
@@ -1266,8 +1269,8 @@
           return true;
         });
         if (candidate) {
-          const pairKey = [session.id, candidate.id].sort().join("_");
           const syncStartAt = Date.now();
+          const pairKey = `${[session.id, candidate.id].sort().join("_")}_${syncStartAt}`;
           await queueRef.child(session.id).remove();
           await queueRef.child(candidate.id).remove();
           await db.ref(`racePublicPair/${candidate.id}`).set({
@@ -1359,7 +1362,7 @@
       }
 
       sentInviteTargetId = foundAcc.id;
-      const pairKey = [session.id, foundAcc.id].sort().join("_");
+      const pairKey = `${[session.id, foundAcc.id].sort().join("_")}_${Date.now()}`;
       const inviteRef = db.ref(`raceFriendInvites/${foundAcc.id}`);
       await inviteRef.set({
         fromId: session.id,
@@ -1447,7 +1450,7 @@
     gTapBtn.addEventListener("pointerdown", () => {
       playTapSound();
       if (!inMatch || matchOver) return;
-      lastTapAt = Date.now(); // ចុចប៊ូតុង => Reset ម៉ោង 8.0s ឡើងវិញ
+      lastTapAt = Date.now();
       gIdleTimerEl.textContent = IDLE_LIMIT_SEC.toFixed(1);
       gIdleBar.classList.remove("danger");
 
@@ -1467,6 +1470,9 @@
       gIdleBar.style.display = "none";
       gLeaveNowBtn.style.display = "none";
 
+      if (activePlayerRef) {
+        activePlayerRef.onDisconnect().cancel();
+      }
       if (activeMatchRef) {
         activeMatchRef.update({ status: "finished" });
         activeMatchRef.child(`players/${session.id}/score`).set(0);
@@ -1528,7 +1534,6 @@
       lastFrameTime = now;
 
       if (inMatch && !matchOver && matchStartedAt > 0) {
-        // ១. ម៉ោងប្រកួតសរុប 30.0s
         const elapsedSec = Math.max(0, (Date.now() - matchStartedAt) / 1000);
         remainSec = Math.max(0, DURATION_SEC - elapsedSec);
         gTimerEl.textContent = remainSec.toFixed(1);
@@ -1538,7 +1543,6 @@
           return;
         }
 
-        // ២. ម៉ោងអសកម្ម 8.0s (បើអត់ចុចប៊ូតុងឱ្យចាញ់)
         if (lastTapAt > 0) {
           const idleSec = Math.max(0, (Date.now() - lastTapAt) / 1000);
           const idleRemain = Math.max(0, IDLE_LIMIT_SEC - idleSec);
