@@ -177,7 +177,6 @@
       <button type="button" class="btn-amber" id="openNewCodeCreatorBtn">បង្កើតថ្មី</button>
     </div>
 
-    <!-- កន្លែងកែ/បង្កើតកូដថ្មី ទើបបើកពេលចុចប៊ូតុង «បង្កើតថ្មី» -->
     <div id="newCodeCreatorBox" style="display: none; background: #101624; padding: 10px; border-radius: 10px; margin-bottom: 10px;">
       <label class="field-label" for="createFreshNameInput">ឈ្មោះ</label>
       <input type="text" class="text-input" id="createFreshNameInput" placeholder="បញ្ចូលឈ្មោះ..." maxlength="24" />
@@ -238,13 +237,13 @@
       <button type="button" class="btn-primary" style="flex: 1;" id="agreeMeBtn">ខ្ញុំយល់ព្រម</button>
     </div>
 
-    <button type="button" class="btn-teal" style="width: 100%; margin-bottom: 8px;" id="launchMatchBtn" disabled>
-      ចាប់ផ្តើមប្រកួត (ត្រូវព្រមទាំងពីរ)
+    <button type="button" class="btn-teal" style="width: 100%; margin-bottom: 8px;" id="launchMatchBtn">
+      ចាប់ផ្តើមប្រកួតភ្លាម
     </button>
     <button type="button" class="btn-dark" style="width: 100%;" id="backToHubBtn">ត្រឡប់ទៅ Lobby</button>
   </div>
 
-  <!-- ៤. Profile ខ្លួនឯង (ឃើញតែឈ្មោះ និង ID; កែបានតែឈ្មោះ) -->
+  <!-- ៤. Profile ខ្លួនឯង -->
   <div class="box" id="myProfScreen" style="display: none;">
     <h3 style="margin: 0 0 10px;">Profile របស់ខ្ញុំ</h3>
     <div class="panel">
@@ -260,7 +259,7 @@
     </div>
   </div>
 
-  <!-- ៥. Profile អ្នកលេងជាមួយ (មេដៃ ១ដង/ថ្ងៃ ពិន្ទុ ឈ្នះ ចាញ់) -->
+  <!-- ៥. Profile អ្នកលេងជាមួយ -->
   <div class="box" id="peerProfScreen" style="display: none;">
     <h3 style="margin: 0 0 10px;">Profile អ្នកលេងជាមួយ</h3>
     <div class="panel" id="peerProfCard"></div>
@@ -271,7 +270,7 @@
     </div>
   </div>
 
-  <!-- ៦. ផ្ទាំងប្រកួត 30.0s -> 0.0s -->
+  <!-- ៦. ផ្ទាំងប្រកួត 30.0s -> 0.0s (ចុចបានភ្លាមៗ មិនរង់ចាំ 1-2-3 + មានសំឡេងចុច) -->
   <div class="box" id="liveGameScreen" style="display: none;">
     <div class="stats">
       <div class="stat-card">
@@ -351,6 +350,35 @@
 
     const DURATION_SEC = 30.0;
     const PTS_PER_CLICK = 2;
+
+    // សំឡេងចុច (Web Audio API) ដំណើរការភ្លាមៗពេលចុចប៊ូតុង
+    let audioCtx = null;
+    function playTapSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.055);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      } catch (_) {}
+    }
 
     function todayStr() {
       const d = new Date();
@@ -506,7 +534,7 @@
       hubStatusInfo.innerHTML = `
         <div><strong>អ្នកលេង៖</strong> ${session.name}</div>
         <div><strong>ID៖</strong> <span class="id-val">${session.id}</span></div>
-        <div><strong>របៀប៖</strong> លេងប៉ះមនុស្សពិត (30.0s -> 0.0s)</div>
+        <div><strong>របៀប៖</strong> លេងប៉ះមនុស្សពិត (30.0s -> 0.0s • ចុចបានភ្លាមៗ + មានសំឡេង)</div>
       `;
       renderLeaderboards();
     }
@@ -769,11 +797,8 @@
       `;
 
       agreeMeBtn.textContent = meAgreed ? "✓ ខ្ញុំយល់ព្រមហើយ (ចុចបោះបង់)" : "ខ្ញុំយល់ព្រម";
-      const readyBoth = Boolean(peerInfo.id) && meAgreed && peerAgreed;
-      launchMatchBtn.disabled = !readyBoth;
-      launchMatchBtn.textContent = readyBoth
-        ? "ព្រមទាំងពីរហើយ — ចាប់ផ្តើមប្រកួត"
-        : "ចាប់ផ្តើមប្រកួត (ត្រូវព្រមទាំងពីរ)";
+      launchMatchBtn.disabled = false;
+      launchMatchBtn.textContent = "ចាប់ផ្តើមប្រកួតភ្លាម";
     }
 
     function openMatchRoom(mode, customCode = "") {
@@ -785,7 +810,7 @@
       isRematchLobby = mode === "rematch";
       friendRoomControls.style.display = isRematchLobby ? "none" : "block";
       matchRoomTitle.textContent = isRematchLobby
-        ? "លេងបន្តទៀត (ត្រូវព្រមទាំងពីរ)"
+        ? "លេងបន្តទៀត"
         : (mode === "quick" ? "ស្វែងរកអ្នកលេង" : "លេងជាមួយមិត្ត (កូដសាក់)");
 
       roomCode = customCode || (mode === "quick" ? "PUBLIC_REAL_ROOM" : makeMatchCode());
@@ -821,8 +846,10 @@
     });
 
     launchMatchBtn.addEventListener("click", () => {
-      if (!activeRoomRef || !peerInfo.id || !meAgreed || !peerAgreed) return;
-      activeRoomRef.update({ status: "playing", startedAt: Date.now() });
+      if (activeRoomRef) {
+        activeRoomRef.update({ status: "playing", startedAt: Date.now() });
+      }
+      startLiveGame();
     });
 
     backToHubBtn.addEventListener("click", () => {
@@ -859,6 +886,7 @@
     }
 
     gTapBtn.addEventListener("pointerdown", () => {
+      playTapSound();
       if (!inMatch || matchOver) return;
       myPts += PTS_PER_CLICK;
       gMyScoreEl.textContent = Math.floor(myPts).toLocaleString();
